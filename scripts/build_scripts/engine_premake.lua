@@ -7,12 +7,12 @@ utility = require("utility_functions")
 
 
 local engine = {
-    project_name = "engine",
-    name           =  "glexp",
-    kind             = "WindowedApp",
+    project_name     = "engine",
+    name             =  "glexp",
+    kind             = "StaticLib",
     arch             = "x64",
     lang             = "C++",
-    lang_version = "C++20",
+    lang_version     = "C++20",
 }
 
 local link_with = {

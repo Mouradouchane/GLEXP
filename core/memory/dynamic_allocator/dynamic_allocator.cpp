@@ -8,6 +8,7 @@
 #include "core/locks/scope_lock/scope_lock.hpp"
 
 #include "dynamic_allocator.hpp"
+#include "core/containers/arrays/global/global_array_impl.hpp"
 
 #ifdef DEBUG
     static auto _core_dynamic_alloc_logger_ = CORE_GET_LOGGER(MEMORY_ALLOCATOR_LOGGER);

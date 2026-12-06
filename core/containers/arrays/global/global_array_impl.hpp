@@ -37,7 +37,7 @@ global_array<type>::global_array(const u32 elements_count, subsystem_memory_tag 
 		new (ptr) type();
 	}
 
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "new core::global_array< {} >[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(tag), _size_);
+	CORE_DEBUG_HPP(_carr_hpp_lgr_,0, "new core::global_array< {} >[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(tag), _size_);
 }
 
 template<typename type> // copy constructor
@@ -86,8 +86,9 @@ global_array<type>::~global_array() {
 	if (_begin_) {
 
 		if constexpr (!std::is_trivially_destructible<type>::value) {
+			type* end = _begin_ + _size_;
 			// destruct elements
-			for (type* ptr = _begin_; ptr != _end_; ptr++) {
+			for (type* ptr = _begin_; ptr != end; ptr++) {
 				ptr->~type();
 			}
 		}
@@ -99,7 +100,7 @@ global_array<type>::~global_array() {
 		note: handle destructor will deallocate memory automatically
 	*/ 
 
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "destructed core::local_array< {} >[{}] used for {} .", _typename_, _capacity_, core::to_string(_tag_));
+	CORE_DEBUG_HPP(_carr_hpp_lgr_,0, "destructed core::local_array< {} >[{}] used for {} .", _typename_, _capacity_, core::to_string(_handle_.tag()));
 }
 
 
@@ -142,7 +143,7 @@ type& global_array<type>::operator=(global_array<type> const& array_to_copy) NOE
 		);
 
 		if (_handle_.response() != allocator_response::success){
-			CORE_ERROR_HPP("core::global_array failed to allocate memory !");
+			CORE_ERROR_HPP(_carr_hpp_lgr_,0,"core::global_array failed to allocate memory !");
 			return;
 		}
 	}
@@ -196,13 +197,13 @@ type& global_array<type>::operator[] (u32 index) NOEXP {
 	if (index < _capacity_ && _begin_) return *(this->_begin_ + index);
 	else {
 		if (index < _capacity_){
-			CORE_ERROR_HPP(_carr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "global_array index {} out of range {} !", _index_ , _capacity_);
+			CORE_ERROR_HPP(_carr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "global_array index {} out of range {} !", index, _capacity_);
 		}
 		else{
 			CORE_FATAL_HPP(_carr_hpp_lgr_, CORE_LOG_CONFIG_ALL , "core::global_array : attempt to access nullptr memory !");
 			CORE_WARN_HPP (_carr_hpp_lgr_, CORE_LOG_CONFIG_ALL , CORE_WARNINIG_RUNTIME_CRASH);
 		}
-		return *(this->_end_);
+		return *((_begin_ + _size_));
 	}
 #else
 	return *(this->_begin_ + index);

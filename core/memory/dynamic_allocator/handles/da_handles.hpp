@@ -72,9 +72,13 @@ public:
 		function's
 	*/ 
 	INLINE void* pointer() NOEXP { return _ptr_; } // todo: check for reallocation
+	INLINE void* pointer() const NOEXP { return _ptr_; } // todo: check for reallocation
 	INLINE allocator_response       response() NOEXP { return _response_; }
+	INLINE allocator_response       response() const NOEXP { return _response_; }
 	INLINE memory_tag               tag() NOEXP { return _tag_; }
+	INLINE memory_tag               tag() const NOEXP { return _tag_; }
 	INLINE core::dynamic_allocator* allocator() NOEXP { return _allocator_; }
+	INLINE core::dynamic_allocator* allocator() const NOEXP { return _allocator_; }
 
 private: 
 	// friends who can access handle internal variables

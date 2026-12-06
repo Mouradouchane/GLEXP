@@ -3,7 +3,6 @@
 #ifndef CORE_GLOBAL_ARRAY_HPP
 #define CORE_GLOBAL_ARRAY_HPP
 
-#include <typeinfo>
 #include "core/types.hpp"
 #include "core/memory/global_allocator/global_allocator.hpp"
 

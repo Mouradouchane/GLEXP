@@ -1,0 +1,40 @@
+[12/06/26] [tester_logger] [warning] : init-logger test warn 1 !
+
+[12/06/26] [tester_logger] [error] : init-logger test error 1 !
+
+[12/06/26] [tester_logger] [critical] : init-logger test critical 1 !
+
+[12/06/26] [tester_logger] [warning] : init-logger test warn 1 !
+
+[12/06/26] [tester_logger] [error] : init-logger test error 1 !
+
+[12/06/26] [tester_logger] [critical] : init-logger test critical 1 !
+
+[12/06/26] [tester_logger] [error] : core::local_array<int>::operator []
+
+[12/06/26] [tester_logger] [error] : int &__cdecl core::local_array<int>::operator [](const unsigned int &) noexcept
+
+[12/06/26] [tester_logger] [error] : attempt to access global_array but it's memory nullptr !
+
+[12/06/26] [tester_logger] [error] : C:\Users\cppdev\Desktop\projects\GLEXP\core\containers\arrays\local\local_array_impl.hpp, C:\Users\cppdev\Desktop\projects\GLEXP\core\containers\arrays\local\local_array_impl.hpp, Þ, 
+
+[12/06/26] [tester_logger] [warning] : init-logger test warn 1 !
+
+[12/06/26] [tester_logger] [error] : init-logger test error 1 !
+
+[12/06/26] [tester_logger] [critical] : init-logger test critical 1 !
+
+[12/06/26] [tester_logger] [error] : core::local_array<int>::operator []
+
+[12/06/26] [tester_logger] [error] : int &__cdecl core::local_array<int>::operator [](const unsigned int &) noexcept
+
+[12/06/26] [tester_logger] [error] : attempt to access global_array but it's memory nullptr !
+
+[12/06/26] [tester_logger] [error] : C:\Users\cppdev\Desktop\projects\GLEXP\core\containers\arrays\local\local_array_impl.hpp, C:\Users\cppdev\Desktop\projects\GLEXP\core\containers\arrays\local\local_array_impl.hpp, Þ, 
+
+[12/06/26] [tester_logger] [warning] : init-logger test warn 1 !
+
+[12/06/26] [tester_logger] [error] : init-logger test error 1 !
+
+[12/06/26] [tester_logger] [critical] : init-logger test critical 1 !
+

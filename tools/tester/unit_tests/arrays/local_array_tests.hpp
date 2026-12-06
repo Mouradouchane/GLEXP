@@ -6,6 +6,7 @@
 
 #include "core/memory/dynamic_allocator/dynamic_allocator.hpp"
 #include "core/containers/arrays/local/local_array.hpp"
+#include "core/containers/arrays/local/local_array_impl.hpp"
 #include "tools/tester/test/test.hpp"
 
 #ifndef TESTER_MEMORY_ALLOCATOR

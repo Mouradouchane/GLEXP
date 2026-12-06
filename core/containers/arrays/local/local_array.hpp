@@ -33,8 +33,8 @@ public:
 		constructor's
 	*/
 	local_array() NOEXP = default;
-	local_array(u32 elements_count, core::dynamic_allocator const& allocator, memory_tag tag) NOEXP;
-	local_array(core::local_array<type> const& array_to_copy, core::dynamic_allocator const& allocator) NOEXP; // copy
+	local_array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP;
+	local_array(core::local_array<type> const& array_to_copy, core::dynamic_allocator& allocator) NOEXP; // copy
 	local_array(core::local_array<type> const& array_to_copy) NOEXP; // copy
 	local_array(core::local_array<type> &&     array_to_move) NOEXP; // move
 
@@ -52,8 +52,8 @@ public:
 	/*
 		note: moving/copying will replace current elements in the array , "this is not insert or append operation"
 	*/
-	type& operator= (core::local_array<type> const& array_to_copy) NOEXP;
-	type& operator= (core::local_array<type> &&     array_to_move) NOEXP; // move ownership
+	core::local_array<type>& operator= (core::local_array<type> const& array_to_copy) NOEXP;
+	core::local_array<type>& operator= (core::local_array<type> &&     array_to_move) NOEXP; // move ownership
 
 	/*
 		array public functions

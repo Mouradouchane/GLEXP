@@ -5,9 +5,35 @@
 
 #include <stdint.h>
 #include <type_traits>
+#include <source_location>
+#include <string_view>
+#include "core/strings/string.hpp"
+
+/*
+    use this compile-time code to get name of a type as string
+*/
+template <typename T> constexpr std::string_view get_type_name() {
+    constexpr std::string_view sig = std::source_location::current().function_name();
+    
+    // Locate "T = " (GCC/Clang) or "get_type_name<" (MSVC)
+    auto start = sig.find("T = ");
+    if (start != std::string_view::npos) {
+        start += 4;
+        auto end = sig.find_first_of(";]", start);
+        return sig.substr(start, end - start);
+    }
+    
+    start = sig.find("get_type_name<");
+    if (start != std::string_view::npos) {
+        start += 14;
+        auto end = sig.rfind(">(");
+        return sig.substr(start, end - start);
+    }
+    return sig;
+}
 
 // few types to get info about types
-#define TYPE_NAME(TYPE) typeid(TYPE).name()
+#define TYPE_NAME(TYPE) string( get_type_name<TYPE>() )
 
 // few macros for type checking
 #define IF_TYPE_CONSTRUCTABLE(TYPE) if constexpr (!std::is_trivially_constructible_v<TYPE>)
