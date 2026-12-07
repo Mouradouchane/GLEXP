@@ -1,11 +1,11 @@
 #pragma once
 
-#ifndef CORE_DYNAMIC_ALLOCATOR_HANDLES_CPP
-#define CORE_DYNAMIC_ALLOCATOR_HANDLES_CPP
+#ifndef CORE_ALLOCATOR_HANDLES_CPP
+#define CORE_ALLOCATOR_HANDLES_CPP
 
 #include "core/logger/logger.hpp"
-#include "da_handles.hpp"
 #include "core/memory/dynamic_allocator/dynamic_allocator.hpp"
+#include "handle.hpp"
 
 #ifdef DEBUG
 static inline auto da_io_impl_hpp = CORE_GET_LOGGER(MEMORY_ALLOCATOR_LOGGER);

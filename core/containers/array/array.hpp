@@ -1,9 +1,7 @@
 #pragma once 
 
-#ifndef CORE_LOCAL_ARRAY_HPP
-#define CORE_LOCAL_ARRAY_HPP
-
-#include <typeinfo>
+#ifndef CORE_ARRAY_HPP
+#define CORE_ARRAY_HPP
 
 #include "core/types.hpp"
 #include "core/assert.hpp"
@@ -13,11 +11,11 @@
 
 namespace core {
 /*
-	core::local_array : - is a hybird array you can use it as a fixed size array , or dynamic resizable array .
+	core::array : - is a hybird array you can use it as a fixed size array , or dynamic resizable array .
 	              - array resize is manual and not automatic .
 				  - needs core::dynamic_allocator to allocate memory .
 */
-template<typename type> class local_array {
+template<typename type> class array {
 private:
 	inline static const string _typename_ = TYPE_NAME(type);
 	
@@ -32,16 +30,16 @@ public:
 	/*
 		constructor's
 	*/
-	local_array() NOEXP = default;
-	local_array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP;
-	local_array(core::local_array<type> const& array_to_copy, core::dynamic_allocator& allocator) NOEXP; // copy
-	local_array(core::local_array<type> const& array_to_copy) NOEXP; // copy
-	local_array(core::local_array<type> &&     array_to_move) NOEXP; // move
+	array() NOEXP = default;
+	array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP;
+	array(core::array<type> const& array_to_copy, core::dynamic_allocator& allocator) NOEXP; // copy
+	array(core::array<type> const& array_to_copy) NOEXP; // copy
+	array(core::array<type> &&     array_to_move) NOEXP; // move
 
 	/*
 		destructor
 	*/
-	~local_array() NOEXP;
+	~array() NOEXP;
 
 	/*
 		operator's
@@ -52,8 +50,8 @@ public:
 	/*
 		note: moving/copying will replace current elements in the array , "this is not insert or append operation"
 	*/
-	core::local_array<type>& operator= (core::local_array<type> const& array_to_copy) NOEXP;
-	core::local_array<type>& operator= (core::local_array<type> &&     array_to_move) NOEXP; // move ownership
+	core::array<type>& operator= (core::array<type> const& array_to_copy) NOEXP;
+	core::array<type>& operator= (core::array<type> &&     array_to_move) NOEXP; // move ownership
 
 	/*
 		array public functions
@@ -76,9 +74,9 @@ public:
 		static public functions for array
 	*/ 
 
-	static void fill(core::local_array<type>& array_, type const& fill_value) NOEXP;
-	static void sort(core::local_array<type>& array_, bool (*compare_function)(type const& a, type const& b) ) NOEXP;
-	static void reallocate(core::local_array<type>& array_, bool destruct_elements) NOEXP;
+	static void fill(core::array<type>& array_, type const& fill_value) NOEXP;
+	static void sort(core::array<type>& array_, bool (*compare_function)(type const& a, type const& b) ) NOEXP;
+	static void reallocate(core::array<type>& array_, bool destruct_elements) NOEXP;
 
 }; // class array end
 

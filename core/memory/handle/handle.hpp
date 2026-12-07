@@ -1,7 +1,7 @@
 #pragma once
 
-#ifndef CORE_DYNAMIC_ALLOCATOR_HANDLES_HPP
-#define CORE_DYNAMIC_ALLOCATOR_HANDLES_HPP
+#ifndef CORE_ALLOCATOR_HANDLES_HPP
+#define CORE_ALLOCATOR_HANDLES_HPP
 
 #include "core/macros.hpp"
 #include "core/types.hpp"
@@ -26,6 +26,18 @@ namespace core {
 // used to request memory from dynamic_allocator
 struct memory_request;
 struct memory_request_2;
+
+enum class allocator_type : u8 {
+	global = 0,
+	dynamic,
+	arena,
+	pool
+};
+
+struct allocator_description {
+	allocator_type type;
+	void* allocator;
+};
 
 /*
 	- memory_handle used with core::dynamic_allocator to dynamically allocate memory
@@ -97,25 +109,25 @@ private:
 
 // used to request memory from dynamic_allocator
 struct memory_request {
-	           u64        size;
-	           u64        alignement;
-	DEBUG_ONLY memory_tag tag;
-	           u8         block_index;
-	           bool       wait_for_memory_block;
-	           bool       try_other_memory_blocks;
+	           u64        size = 0;
+	           u64        alignement = 0;
+	DEBUG_ONLY memory_tag tag = memory_tag::unkown;
+	           u8         block_index = 0;
+	           bool       wait_for_memory_block = false;
+	           bool       try_other_memory_blocks = true;
 };
 
 // used to request memory from dynamic_allocator
 struct memory_request_2 {
-	           u64        size_1;
-	           u64        size_2;
-	           u64        alignement_1;
-	           u64        alignement_2;
-	DEBUG_ONLY memory_tag tag_1;
-	DEBUG_ONLY memory_tag tag_2;
-	           u8         block_index;
-	           bool       wait_for_memory_block;
-	           bool       try_other_memory_blocks;
+	           u64        size_1 = 0;
+	           u64        size_2 = 0;
+	           u64        alignement_1 = 0;
+	           u64        alignement_2 = 0;
+	DEBUG_ONLY memory_tag tag_1 = memory_tag::unkown;
+	DEBUG_ONLY memory_tag tag_2 = memory_tag::unkown;
+	           u8         block_index = 0;
+	           bool       wait_for_memory_block = false;
+	           bool       try_other_memory_blocks = true;
 };
 
 #endif

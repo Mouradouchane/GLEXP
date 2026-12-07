@@ -1,8 +1,8 @@
 #if 1
 #pragma once
 
-#ifndef CORE_LOCAL_ARRAY_IMPL_HPP
-#define CORE_LOCAL_ARRAY_IMPL_HPP
+#ifndef CORE_ARRAY_IMPL_HPP
+#define CORE_ARRAY_IMPL_HPP
 
 #include <algorithm>
 #include <cstring>
@@ -11,7 +11,7 @@
 #include "core/logger/logger.hpp"
 #include "core/strings/string.hpp"
 
-#include "local_array.hpp"
+#include "array.hpp"
 
 #ifdef DEBUG
 	static inline auto _arr_hpp_lgr_ = CORE_GET_LOGGER(DATA_STRUCTER_LOGGER);
@@ -24,7 +24,7 @@
 */
 
 template<typename type>
-core::local_array<type>::local_array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP {
+core::array<type>::array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP {
 
 	_capacity_ = (elements_count) ? elements_count : 1;
 	_size_     = (_capacity_ * sizeof(type));
@@ -42,23 +42,17 @@ core::local_array<type>::local_array(u32 elements_count, core::dynamic_allocator
 	);
 
 	if (_handle_.response() != allocator_response::success) {
-		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "core::local_array : failed to allocate memory !", _typename_);
+		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "core::array : failed to allocate memory !", _typename_);
 		return;
 	}
 
 	_begin_ = (type*)_handle_.pointer();
-	type* end = (type*)(_begin_ + _size_);
 
-	// construct elements
-	for (type* ptr = _begin_; ptr != end; ptr++) {
-		new (ptr) type();
-	}
-
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "new core::local_array< {} >[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(tag), _size_);
+	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "new core::array< {} >[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(tag), _size_);
 }
 
 template<typename type> // copy constructor
-core::local_array<type>::local_array(core::local_array<type> const& array_to_copy, core::dynamic_allocator& allocator) NOEXP {
+core::array<type>::array(core::array<type> const& array_to_copy, core::dynamic_allocator& allocator) NOEXP {
 
 	// self assing not allowed
 	if (this == &array_to_copy) {
@@ -81,8 +75,8 @@ core::local_array<type>::local_array(core::local_array<type> const& array_to_cop
 		}
 	);
 
-	if (_handle_.response != allocator_response::success) {
-		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "failed to allocate memory for core::local_array<{}>", _typename_);
+	if (_handle_.response() != allocator_response::success) {
+		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "failed to allocate memory for core::array<{}>", _typename_);
 		return;
 	}
 	
@@ -101,11 +95,11 @@ core::local_array<type>::local_array(core::local_array<type> const& array_to_cop
 		}
 	}
 
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0,"new core::local_array<{}>[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
+	CORE_DEBUG_HPP(_arr_hpp_lgr_,0,"new core::array<{}>[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
 }
 
 template<typename type> // copy constructor
-core::local_array<type>::local_array(core::local_array<type> const& array_to_copy) NOEXP {
+core::array<type>::array(core::array<type> const& array_to_copy) NOEXP {
 
 	// self assing not allowed
 	if (this == &array_to_copy) {
@@ -134,7 +128,7 @@ core::local_array<type>::local_array(core::local_array<type> const& array_to_cop
 	);
 
 	if (_handle_.response() != allocator_response::success) {
-		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "failed to allocate memory for core::local_array<{}>", _typename_);
+		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "failed to allocate memory for core::array<{}>", _typename_);
 		return;
 	}
 	
@@ -153,11 +147,11 @@ core::local_array<type>::local_array(core::local_array<type> const& array_to_cop
 		}
 	}
 
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0,"new core::local_array<{}>[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
+	CORE_DEBUG_HPP(_arr_hpp_lgr_,0,"new core::array<{}>[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
 }
 
 template<typename type> // move constructor 
-core::local_array<type>::local_array(core::local_array<type> && array_to_move) NOEXP {
+core::array<type>::array(core::array<type> && array_to_move) NOEXP {
 
 	// self assing not allowed
 	if (this == &array_to_move) {
@@ -181,18 +175,18 @@ core::local_array<type>::local_array(core::local_array<type> && array_to_move) N
 	array_to_move._handle_ = memory_handle_g{ 0 };
 	array_to_move._begin_  = nullptr;
 
-	CORE_DEBUG_HPP(_arr_hpp_lgr_, 0, "moved ownership to new core::local_array< {} >[{}] created for {} with size {} .", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
+	CORE_DEBUG_HPP(_arr_hpp_lgr_, 0, "moved ownership to new core::array< {} >[{}] created for {} with size {} .", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
 }
 
 /*
 	destructor
 */
 template<typename type>
-core::local_array<type>::~local_array() NOEXP {
+core::array<type>::~array() NOEXP {
 
 	// destroy all elements in array is destructable
 	if (_begin_) {
-		type* end = (type*)(_begin_ + _size_);
+		type* end = _begin_ + _capacity_;
 		if constexpr (!std::is_trivially_destructible<type>::value) {
 			for (type* ptr = _begin_; ptr != end; ptr++) {
 				ptr->~type();
@@ -205,7 +199,7 @@ core::local_array<type>::~local_array() NOEXP {
 		note: handle destructor will deallocate memory automatically
 	*/ 
 
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "destructed core::local_array< {} >[{}] used for {} .", _typename_, _capacity_, core::to_string(_handle_.tag()));
+	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "destructed core::array< {} >[{}] used for {} .", _typename_, _capacity_, core::to_string(_handle_.tag()));
 }
 
 
@@ -214,7 +208,7 @@ core::local_array<type>::~local_array() NOEXP {
 */
 
 template<typename type>
-type& core::local_array<type>::operator[](u32 const& index) NOEXP {
+type& core::array<type>::operator[](u32 const& index) NOEXP {
 	#ifdef DEBUG
 		if (index < _capacity_ && _begin_) return *(_begin_ + index);
 		
@@ -222,7 +216,7 @@ type& core::local_array<type>::operator[](u32 const& index) NOEXP {
 			CORE_ERROR_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL , "attempt to access global_array but it's memory nullptr !");
 		}
 		else {
-			CORE_ERROR_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL , CORE_INDEX_OUT_OF_RANGE, index, "core::local_array<{}>", _typename_);
+			CORE_ERROR_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL , CORE_INDEX_OUT_OF_RANGE, index, "core::array<{}>", _typename_);
 		}
 		CORE_WARN_HPP(_arr_hpp_lgr_,0,CORE_WARNINIG_RUNTIME_CRASH);
 
@@ -236,11 +230,11 @@ type& core::local_array<type>::operator[](u32 const& index) NOEXP {
 	note: copying will replace current elements in the array , "this is not insert or append operation"
 */
 template<typename type>
-core::local_array<type>& core::local_array<type>::operator= (core::local_array<type> const& array_to_copy) NOEXP {
+core::array<type>& core::array<type>::operator= (core::array<type> const& array_to_copy) NOEXP {
 	
 	// self assing not allowed
 	if(this == &array_to_copy){
-		CORE_ERROR_HPP(_arr_hpp_lgr_, core::logger::log_config::dump_stack_trace, "core::local_array self copy not allowed !");
+		CORE_ERROR_HPP(_arr_hpp_lgr_, core::logger::log_config::dump_stack_trace, "core::array self copy not allowed !");
 		return *this;
 	}
 
@@ -273,7 +267,7 @@ core::local_array<type>& core::local_array<type>::operator= (core::local_array<t
 		);
 
 		if (_handle_.response() != allocator_response::success){
-			CORE_ERROR_HPP(_arr_hpp_lgr_,0,"core::local_array failed to allocate memory !");
+			CORE_ERROR_HPP(_arr_hpp_lgr_,0,"core::array failed to allocate memory !");
 			return *this;
 		}
 
@@ -295,11 +289,11 @@ core::local_array<type>& core::local_array<type>::operator= (core::local_array<t
 	note: moving will replace current elements in the array , "this is not insert or append operation"
 */
 template<typename type> // move ownership
-core::local_array<type>& core::local_array<type>::operator= (core::local_array<type>&& array_to_move) NOEXP {
+core::array<type>& core::array<type>::operator= (core::array<type>&& array_to_move) NOEXP {
 	
 	// self assing is not allowed
 	if(this == &array_to_move){
-		CORE_WARN_HPP(_arr_hpp_lgr_, core::logger::log_config::dump_stack_trace, "core::local_array self moving not allowed !");
+		CORE_WARN_HPP(_arr_hpp_lgr_, core::logger::log_config::dump_stack_trace, "core::array self moving not allowed !");
 		return *this;
 	}
 
@@ -333,17 +327,17 @@ core::local_array<type>& core::local_array<type>::operator= (core::local_array<t
 */
 
 template<typename type>
-type* core::local_array<type>::begin() NOEXP {
+type* core::array<type>::begin() NOEXP {
 	return _begin_;
 }
 
 template<typename type>
-type* core::local_array<type>::end() NOEXP {
+type* core::array<type>::end() NOEXP {
 	return (_begin_ + _capacity_);
 }
 
 template<typename type>
-void core::local_array<type>::clear(bool call_destructors) NOEXP {
+void core::array<type>::clear(bool call_destructors) NOEXP {
 	
 	if (_begin_) {
 
@@ -361,17 +355,17 @@ void core::local_array<type>::clear(bool call_destructors) NOEXP {
 }
 
 template<typename type>
-u64 core::local_array<type>::capacity() NOEXP {
+u64 core::array<type>::capacity() NOEXP {
 	return _capacity_;
 }
 
 template<typename type>
-u64 core::local_array<type>::size() NOEXP {
+u64 core::array<type>::size() NOEXP {
 	return _size_;
 }
 
 template<typename type>
-bool core::local_array<type>::resize() NOEXP {
+bool core::array<type>::resize() NOEXP {
 
 	type* new_buffer   = nullptr;
 	u32   new_capacity = _capacity_ + _resize_value_;
@@ -418,12 +412,12 @@ bool core::local_array<type>::resize() NOEXP {
 }
 
 template<typename type>
-void core::local_array<type>::set_resize_value(u32 elements_count) NOEXP {
+void core::array<type>::set_resize_value(u32 elements_count) NOEXP {
 	_resize_value_ = elements_count ? elements_count : 1;
 }
 
 template<typename type>
-memory_tag core::local_array<type>::tag() NOEXP {
+memory_tag core::array<type>::tag() NOEXP {
 	return _handle_.tag();
 }
 
@@ -433,7 +427,7 @@ memory_tag core::local_array<type>::tag() NOEXP {
 
 // todo : add option for multi-threaded filling later
 template<typename type>
-void core::local_array<type>::fill(core::local_array<type>& array_, type const& fill_value) NOEXP {
+void core::array<type>::fill(core::array<type>& array_, type const& fill_value) NOEXP {
 
 	if (array_._begin_ == nullptr) {
 	#ifdef DEBUG
@@ -448,8 +442,8 @@ void core::local_array<type>::fill(core::local_array<type>& array_, type const& 
 }
 
 template<typename type>
-void core::local_array<type>::sort(
-	core::local_array<type>& array_, bool (*compare_function)(type const& a, type const& b)
+void core::array<type>::sort(
+	core::array<type>& array_, bool (*compare_function)(type const& a, type const& b)
 ) NOEXP {
 
 	if (array_._begin_) {
@@ -458,7 +452,7 @@ void core::local_array<type>::sort(
 }
 
 template<typename type>
-void core::local_array<type>::reallocate(core::local_array<type>& array_, bool destruct_elements) NOEXP {
+void core::array<type>::reallocate(core::array<type>& array_, bool destruct_elements) NOEXP {
 
 	core::dynamic_allocator* allocator = array_._handle_.allocator();
 
