@@ -3,15 +3,13 @@
 #ifndef CORE_MEMORY_BLOCK_HPP
 #define CORE_MEMORY_BLOCK_HPP
 
-#include <atomic> // for scoped locks
-
 #include "core/macros.hpp"
 #include "core/types.hpp"
 
 #include "core/memory/global_allocator/global_allocator.hpp"
-#include "core/memory/dynamic_allocator/handles/da_handles.hpp"
-#include "core/locks/atomic_lock/atomic_lock.hpp"
+#include "core/memory/handle/handle.hpp"
 #include "core/memory/dynamic_allocator/registery/registery.hpp"
+#include "core/locks/atomic_lock/atomic_lock.hpp"
 
 // memory block error's
 #define MBE001(CONFIG, REG_SIZE) CORE_ERROR(CONFIG,"memory_block: registry is full max {} allocation !",REG_SIZE);

@@ -8,9 +8,9 @@
 #include "handle.hpp"
 
 #ifdef DEBUG
-static inline auto da_io_impl_hpp = CORE_GET_LOGGER(MEMORY_ALLOCATOR_LOGGER);
+	static inline auto daii_lgr = CORE_GET_LOGGER(MEMORY_ALLOCATOR_LOGGER);
 #else
-static inline auto daii_lgr = nullptr;
+	static inline auto daii_lgr = nullptr;
 #endif
 
 
@@ -19,11 +19,11 @@ static inline auto daii_lgr = nullptr;
 */
 
 memory_handle::memory_handle(
-	allocator_response response_, u8 b_index_, u32 reg_index_, void* pointer_,
-	memory_tag tag_, core::dynamic_allocator* allocator_
+	allocator_response response_ , core::allocator* allocator_ , void* pointer_ , 
+	u8 tag_ , u8 b_index_ , u32 reg_index_ , u64 size_
 ) NOEXP
-	: _response_(response_), _block_index_(b_index_), _register_index_(reg_index_), _ptr_(pointer_) , 
-	  _allocator_(allocator_) , _tag_(tag_)
+	: _response_(response_), _allocator_(allocator_), _block_index_(b_index_), 
+	 _register_index_(reg_index_), _ptr_(pointer_) , _tag_(tag_) , _size_(size_)
 {
 
 }
@@ -55,6 +55,7 @@ memory_handle::memory_handle(memory_handle&& handle_to_move) NOEXP {
 	_block_index_    = handle_to_move._block_index_;
 	_register_index_ = handle_to_move._register_index_;
     _ptr_            = handle_to_move._ptr_;
+	_size_           = handle_to_move._size_;
     _allocator_      = handle_to_move._allocator_;
 
 	// cleanup passed handle
@@ -77,6 +78,7 @@ memory_handle::memory_handle(memory_handle& handle_to_move) NOEXP {
 	_register_index_ = handle_to_move._register_index_;
     _ptr_            = handle_to_move._ptr_;
     _allocator_      = handle_to_move._allocator_;
+	_size_           = handle_to_move._size_;
 
 	// cleanup passed handle
     handle_to_move = 0;
@@ -102,6 +104,7 @@ memory_handle& memory_handle::operator= (memory_handle&& handle_to_move) NOEXP{
 	_register_index_ = handle_to_move._register_index_;
     _ptr_            = handle_to_move._ptr_;
     _allocator_      = handle_to_move._allocator_;
+	_size_           = handle_to_move._size_;
 
 	// cleanup passed handle
     handle_to_move = 0;
@@ -124,6 +127,7 @@ memory_handle& memory_handle::operator= (memory_handle& handle_to_move) NOEXP{
 	_register_index_ = handle_to_move._register_index_;
     _ptr_            = handle_to_move._ptr_;
     _allocator_      = handle_to_move._allocator_;
+	_size_           = handle_to_move._size_;
 
 	// cleanup passed handle
     handle_to_move = 0;
@@ -141,11 +145,12 @@ memory_handle& memory_handle::operator= (int) NOEXP {
 
 	// clean up
 	_response_       = allocator_response::full;
-	_tag_            = memory_tag::unkown;
+	_tag_            = 0;
 	_block_index_    = (u8)-1;
 	_register_index_ = (u32)-1;
 	_ptr_            = nullptr;
 	_allocator_      = nullptr;
+	_size_           = 0;
 
 	return *this;
 }

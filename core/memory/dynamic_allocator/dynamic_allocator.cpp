@@ -8,7 +8,7 @@
 #include "core/locks/scope_lock/scope_lock.hpp"
 
 #include "dynamic_allocator.hpp"
-#include "core/containers/arrays/global/global_array_impl.hpp"
+#include "core/containers/array/array_impl.hpp"
 
 #ifdef DEBUG
     static auto _core_dynamic_alloc_logger_ = CORE_GET_LOGGER(MEMORY_ALLOCATOR_LOGGER);
@@ -45,7 +45,7 @@ dynamic_allocator::dynamic_allocator(
     }
 
     // create and init memory_blocks
-    new (&_blocks_) global_array<memory_block>(_blocks_count_ , _tag_);
+    new (&_blocks_) core::array<memory_block>(_blocks_count_ , nullptr, _tag_);
 
     for (u8 i = 0; i < _blocks_.capacity(); i++ ) {
         new (&_blocks_[i]) memory_block(_block_size_, max_allocations_per_block, _tag_);
@@ -54,7 +54,7 @@ dynamic_allocator::dynamic_allocator(
 }  
 
 dynamic_allocator::dynamic_allocator(
-    string const& name, global_array<block_description> blocks_description, const subsystem_memory_tag tag
+    string const& name, core::array<block_description> blocks_description, const subsystem_memory_tag tag
 ) NOEXP {
 
     // set variables
@@ -74,7 +74,7 @@ dynamic_allocator::dynamic_allocator(
     /*
         setup memory_blocks
     */
-    new (&_blocks_) global_array<memory_block>(_blocks_count_, _tag_);
+    new (&_blocks_) core::array<memory_block>(_blocks_count_, _tag_);
     u8 i = 0;
     bool rollback = false;
 

@@ -24,6 +24,11 @@
 */
 
 template<typename type>
+core::array<type>::array(u32 elements_count, memory_tag tag) NOEXP {
+
+}
+
+template<typename type>
 core::array<type>::array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP {
 
 	_capacity_ = (elements_count) ? elements_count : 1;
@@ -49,53 +54,6 @@ core::array<type>::array(u32 elements_count, core::dynamic_allocator& allocator,
 	_begin_ = (type*)_handle_.pointer();
 
 	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "new core::array< {} >[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(tag), _size_);
-}
-
-template<typename type> // copy constructor
-core::array<type>::array(core::array<type> const& array_to_copy, core::dynamic_allocator& allocator) NOEXP {
-
-	// self assing not allowed
-	if (this == &array_to_copy) {
-		CORE_ERROR_HPP(
-			_arr_hpp_lgr_ , 0 , CORE_SELF_ASSIGN_BUG ,
-			core::pointer_to_hex_string(&array_to_copy), core::pointer_to_hex_string(this)
-		);
-		return;
-	}
-
-	// copy array variables
-	_capacity_     = array_to_copy._capacity_ ? array_to_copy._capacity_ : 1;
-	_size_         = sizeof(type) * _capacity_;
-	_resize_value_ = array_to_copy._resize_value_;
-
-	// allocate new array memory 
-	_handle_ = allocator->allocate(
-		memory_request{
-			.alignement = 0 , .size = _size_ , .tag = array_to_copy._handle_.tag()
-		}
-	);
-
-	if (_handle_.response() != allocator_response::success) {
-		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "failed to allocate memory for core::array<{}>", _typename_);
-		return;
-	}
-	
-	_begin_ = (type*)_handle_.pointer();
-
-	/*
-		copy elements
-	*/
-	if constexpr (std::is_trivially_copyable<type>::value) {
-		// todo: add multi-thread copying for large data !
-		std::memcpy(_begin_, array_to_copy._begin_, _size_);
-	}
-	else { // or copy via constructor
-		for (u32 i = 0; i < _capacity_; i++) {
-			new (_begin_ + i) type(array_to_copy._begin_[i]);
-		}
-	}
-
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0,"new core::array<{}>[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
 }
 
 template<typename type> // copy constructor

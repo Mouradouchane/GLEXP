@@ -6,45 +6,51 @@
 #include "core/macros.hpp"
 #include "core/types.hpp"
 #include "core/pair/pair.hpp"
+#include "core/memory/enums.hpp"
+#include "core/memory/handle/handle.hpp"
 #include "core/strings/string.hpp"
-#include "core/memory/memory_enums.hpp"
-#include "core/memory/global_allocator/handles/ga_handles.hpp"
 
-struct        memory_request_g;
-DLL_API_CLASS memory_handle_g;
+struct        memory_request;
+DLL_API_CLASS memory_handle;
 
 namespace core {
 
-	/*
-		note: core::global_allocator , it just a wrapper to new/delete with keep-tracking to i/o memory.
-		      also have memory tagging for debugging and monitoring .
-	*/
-	namespace global_allocator {
+/*
+	allocator is a global allocator , also act as interface/base allocator for other allocators .
+*/
+DLL_API_CLASS allocator {
+private:
+		void init() NOEXP;
 
-		DLL_API void init() NOEXP;
+public:
+		 allocator() NOEXP { this->init(); } 
+		~allocator() NOEXP = default;
 
-		DLL_API memory_handle_g allocate(memory_request_g const& request) NOEXP;
+		virtual memory_handle allocate(memory_request const& request) NOEXP;
 
+		virtual void deallocate(memory_handle& handle) NOEXP;
+		
 		// note: this function preforme tow allocation in one call but !
 		//       both allocations not garunted to be next each other in memory :)
 		//       because of paging , multi-threading , etc... .
-		DLL_API same_pair<memory_handle_g> allocate_tow(memory_request_g const& request_1, memory_request_g const& request_2) NOEXP;
-		DLL_API void deallocate(memory_handle_g& handle) NOEXP;
+		virtual same_pair<memory_handle> allocate_tow(
+			memory_request const& request_1, memory_request const& request_2
+		) NOEXP;
 
-		DLL_API u64 allocated_memory() NOEXP; // memory usage of all
-		DLL_API u64 allocated_memory(subsystem_memory_tag section_tag) NOEXP;
-		DLL_API u64 peak_memory_usage() NOEXP;
+		virtual u64 allocated_memory() NOEXP; // memory usage of all
+		virtual u64 allocated_memory(u8 section_memory_tag) NOEXP;
+		virtual u64 peak_memory_usage() NOEXP;
 
-	}
-	// namespace memory end
+};
+// class allocator end
 
 
-	/*
-		to_string functions to convert memory tags and units to strings
-	*/
-	DLL_API string to_string(memory_tag _tag_) NOEXP;
-	DLL_API string to_string(subsystem_memory_tag section_tag) NOEXP;
-	DLL_API string bytes_to_string(u64 bytes_count) NOEXP;
+/*
+	to_string functions to convert memory tags and units to strings
+*/
+DLL_API string to_string(memory_tag _tag_) NOEXP;
+DLL_API string to_string(subsystem_memory_tag section_tag) NOEXP;
+DLL_API string bytes_to_string(u64 bytes_count) NOEXP;
 
 
 } 
