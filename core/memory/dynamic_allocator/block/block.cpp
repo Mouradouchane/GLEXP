@@ -37,12 +37,14 @@ core::memory_block::memory_block(u64 size , u16 max_allowed_allocations, subsyst
 #ifdef DEBUG
 	_tag_ = tag_;
 #endif
-
+	
+	core::allocator g_allocator;
+	
 	// allocate memory
-	_handle_ = core::global_allocator::allocate(
-		memory_request_g{ 
+	_handle_ = g_allocator.allocate(
+		memory_request{ 
 			.size = _size_,
-			.tag  = _tag_
+			.tag  = (u8)_tag_
 		}
 	);
 	
@@ -97,7 +99,8 @@ core::memory_block::~memory_block() NOEXP {
 	#endif
 
 		// free memory block
-		core::global_allocator::deallocate(_handle_);
+		core::allocator g_allocator;
+		g_allocator.deallocate(_handle_);
 		
 		_start_ = nullptr;
 		_end_   = nullptr;
@@ -158,7 +161,7 @@ void core::memory_block::allocate(memory_request const& request, memory_handle& 
 		_free_list_.cut(allocation.index);
 
 		// register new allocation
-		handle._register_index_ = _alloc_list_.insert(allocation.ptr, request.size, request.tag);
+		handle._register_index_ = _alloc_list_.insert(allocation.ptr, request.size, (memory_tag)request.tag);
 
 		// put back if any memory is lefted
 		if (request.size < allocation.size) {
@@ -218,8 +221,8 @@ void core::memory_block::allocate_tow(memory_request_2 const& request, same_pair
 	handle_registry_2(&pointer_1, &pointer_2, allocation, request , reg_index_1, reg_index_2);
 
 	if (reg_index_1 < reg_cap && reg_index_2 < reg_cap) {
-		handles.first  = memory_handle(allocator_response::success, 0, reg_index_1, pointer_1,request.tag_1,nullptr);
-		handles.second = memory_handle(allocator_response::success, 0, reg_index_2, pointer_2,request.tag_2,nullptr);
+		handles.first  = memory_handle(allocator_response::success, nullptr,pointer_1,request.tag_1, 0, reg_index_1 , request.size_1);
+		handles.second = memory_handle(allocator_response::success, nullptr,pointer_2,request.tag_2, 0, reg_index_2 , request.size_2);
 		return;
 	}
 	else {
@@ -339,8 +342,8 @@ INLINE void core::memory_block::handle_registry_2(
 		_free_list_.remove(allocation.index);
 
 		// "allocate" by move it to active_list 
-		index_1 = _alloc_list_.insert(allocation.ptr, request.size_1, request.tag_1);
-		index_2 = _alloc_list_.insert((byte*)allocation.ptr + request.size_1, request.size_2, request.tag_2);
+		index_1 = _alloc_list_.insert(allocation.ptr, request.size_1, (memory_tag)request.tag_1);
+		index_2 = _alloc_list_.insert((byte*)allocation.ptr + request.size_1, request.size_2, (memory_tag)request.tag_2);
 
 		// if memory left put it back in free_list
 		if ((request.size_1 + request.size_2) < allocation.size) {

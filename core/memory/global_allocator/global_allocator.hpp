@@ -7,11 +7,22 @@
 #include "core/types.hpp"
 #include "core/pair/pair.hpp"
 #include "core/memory/enums.hpp"
-#include "core/memory/handle/handle.hpp"
 #include "core/strings/string.hpp"
+#include "core/memory/handle/handle.hpp"
 
 struct        memory_request;
 DLL_API_CLASS memory_handle;
+
+
+namespace global_allocator {	
+
+	DLL_API u64 allocated_memory() NOEXP; // memory usage of all
+	DLL_API u64 allocated_memory(subsystem_memory_tag section_memory_tag) NOEXP;
+	DLL_API u64 peak_memory_usage() NOEXP;
+
+} 
+// namespace global_allocator end
+
 
 namespace core {
 
@@ -20,35 +31,29 @@ namespace core {
 */
 DLL_API_CLASS allocator {
 private:
-		void init() NOEXP;
+	void init() NOEXP;
 
 public:
-		 allocator() NOEXP { this->init(); } 
-		~allocator() NOEXP = default;
+	 allocator() NOEXP { this->init(); } 
+	~allocator() NOEXP = default;
 
-		virtual memory_handle allocate(memory_request const& request) NOEXP;
+	virtual memory_handle allocate(memory_request const& request) NOEXP;
 
-		virtual void deallocate(memory_handle& handle) NOEXP;
+	virtual void deallocate(memory_handle& handle) NOEXP;
 		
-		// note: this function preforme tow allocation in one call but !
-		//       both allocations not garunted to be next each other in memory :)
-		//       because of paging , multi-threading , etc... .
-		virtual same_pair<memory_handle> allocate_tow(
-			memory_request const& request_1, memory_request const& request_2
-		) NOEXP;
-
-		virtual u64 allocated_memory() NOEXP; // memory usage of all
-		virtual u64 allocated_memory(u8 section_memory_tag) NOEXP;
-		virtual u64 peak_memory_usage() NOEXP;
+	// note: this function preforme tow allocation in one call but !
+	//       both allocations not garunted to be next each other in memory :)
+	//       because of paging , multi-threading , etc... .
+	virtual same_pair<memory_handle> allocate_tow( memory_request_2 const& tow_requests ) NOEXP;
+	virtual allocator_type type() NOEXP { return allocator_type::global; };
 
 };
 // class allocator end
 
-
 /*
 	to_string functions to convert memory tags and units to strings
 */
-DLL_API string to_string(memory_tag _tag_) NOEXP;
+DLL_API string to_string(memory_tag tag_) NOEXP;
 DLL_API string to_string(subsystem_memory_tag section_tag) NOEXP;
 DLL_API string bytes_to_string(u64 bytes_count) NOEXP;
 

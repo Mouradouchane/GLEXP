@@ -26,8 +26,9 @@ namespace core {
 
 dynamic_allocator::dynamic_allocator(
     string const& name, const u64 blocks_size, const u8 blocks_count, const u16 max_allocations_per_block , const subsystem_memory_tag tag
-) NOEXP {
+) NOEXP : core::allocator() {
 
+    
     // set variables
     _name_ = name;
     _tag_  = tag;
@@ -45,7 +46,7 @@ dynamic_allocator::dynamic_allocator(
     }
 
     // create and init memory_blocks
-    new (&_blocks_) core::array<memory_block>(_blocks_count_ , nullptr, _tag_);
+    new (&_blocks_) core::array<memory_block>(_blocks_count_ , _tag_);
 
     for (u8 i = 0; i < _blocks_.capacity(); i++ ) {
         new (&_blocks_[i]) memory_block(_block_size_, max_allocations_per_block, _tag_);
@@ -55,7 +56,7 @@ dynamic_allocator::dynamic_allocator(
 
 dynamic_allocator::dynamic_allocator(
     string const& name, core::array<block_description> blocks_description, const subsystem_memory_tag tag
-) NOEXP {
+) NOEXP : core::allocator() {
 
     // set variables
     _name_ = name;
@@ -177,14 +178,14 @@ memory_handle dynamic_allocator::allocate(memory_request const& request) NOEXP {
 }
 
 memory_handle dynamic_allocator::allocate(
-    u32 size, memory_tag tag, u8 block_index, bool wait_for_block, bool try_other_memory_blocks
+    u64 size, memory_tag tag, u8 block_index, bool wait_for_block, bool try_other_memory_blocks
 ) NOEXP {
 
     return this->allocate(
         memory_request{ 
             .size = size,
             .alignement = 0,
-            .tag  = tag,
+            .tag  = (u8)tag,
             .block_index = block_index,
             .wait_for_memory_block = wait_for_block
         }
@@ -193,14 +194,15 @@ memory_handle dynamic_allocator::allocate(
 }
 
 memory_handle dynamic_allocator::allocate(
-    u32 size, u16 alignement, memory_tag tag, u8 block_index, bool wait_for_block, bool try_other_memory_blocks
+    u64 size, u64 alignement, memory_tag tag, u8 block_index, 
+    bool wait_for_block, bool try_other_memory_blocks
 ) NOEXP {
 
     return this->allocate(
         memory_request{
             .size = size,
             .alignement = alignement,
-            .tag = tag,
+            .tag = (u8)tag,
             .block_index = block_index,
             .wait_for_memory_block = wait_for_block
         }
@@ -208,39 +210,39 @@ memory_handle dynamic_allocator::allocate(
 
 }
 
-same_pair<memory_handle> dynamic_allocator::allocate_tow( memory_request_2 const& request ) NOEXP {
+same_pair<memory_handle> dynamic_allocator::allocate_tow( memory_request_2 const& tow_requests ) NOEXP {
     
     same_pair<memory_handle> pair;
 
-    if (request.block_index < _blocks_count_) {
-        u8 index = request.block_index;
+    if (tow_requests.block_index < _blocks_count_) {
+        u8 index = tow_requests.block_index;
         
         do {
             // try allocate
-           _blocks_[index].allocate_tow(request, pair);
+           _blocks_[index].allocate_tow(tow_requests, pair);
 
             // on success
             if(pair.first._response_ == allocator_response::success) {
                 // update allocator variables
                 #ifdef DEBUG
-                    _sections_[(u8)request.tag_1] += request.size_1;
-                    _sections_[(u8)request.tag_2] += request.size_2;
+                    _sections_[tow_requests.tag_1] += tow_requests.size_1;
+                    _sections_[tow_requests.tag_2] += tow_requests.size_2;
                 #endif
-                _allocated_memory_.fetch_add(request.size_1 + request.size_2, MEMORY_ORDER_ACQUIRE);
+                _allocated_memory_.fetch_add(tow_requests.size_1 + tow_requests.size_2, MEMORY_ORDER_ACQUIRE);
                 
                 // update handle's
                 pair.first._block_index_  = index;
-                pair.first._allocator_ = this;
+                pair.first._allocator_    = this;
 
                 pair.second._block_index_ = index;
-                pair.second._allocator_ = this;
+                pair.second._allocator_   = this;
             
                 return pair;
             }
 
             index = (index < _blocks_count_) ? index + 1 : 0;
         
-        } while(request.try_other_memory_blocks);
+        } while(tow_requests.try_other_memory_blocks);
 
     }
 
@@ -250,7 +252,7 @@ same_pair<memory_handle> dynamic_allocator::allocate_tow( memory_request_2 const
 void dynamic_allocator::deallocate(memory_handle& handle) NOEXP {
 
 #ifdef DEBUG
-    if (handle._block_index_ < _blocks_count_) {
+    if (handle._allocator_->type() == allocator_type::dynamic && handle._block_index_ < _blocks_count_) {
         
         // get handle info 
         memory_allocation info = _blocks_[handle._block_index_].get_allocation_info(handle);
@@ -314,9 +316,10 @@ u64 dynamic_allocator::allocated_memory() NOEXP {
 
 u64 dynamic_allocator::allocated_memory(memory_tag section_tag) NOEXP {
 #ifdef DEBUG
+    u8 stag = (u8)section_tag;
 
-    if ((u8)section_tag < MAX_MEMORY_TAGS) {
-        return _sections_[(u8)section_tag];
+    if (stag < MAX_MEMORY_TAGS) {
+        return _sections_[stag];
     }
     else return 0;
 #else

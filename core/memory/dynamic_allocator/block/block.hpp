@@ -7,7 +7,6 @@
 #include "core/types.hpp"
 
 #include "core/memory/global_allocator/global_allocator.hpp"
-#include "core/memory/handle/handle.hpp"
 #include "core/memory/dynamic_allocator/registery/registery.hpp"
 #include "core/locks/atomic_lock/atomic_lock.hpp"
 
@@ -44,7 +43,7 @@ private:
 #endif
 
 	// memory variables
-	memory_handle_g _handle_; 
+	memory_handle   _handle_; 
 	byte*  _start_ = nullptr; 
 	byte*  _end_   = nullptr; 
 	u64    _size_  = 0 ; // size in bytes
@@ -69,7 +68,7 @@ public:
 		memory_block public functions
 	*/
 	void allocate(memory_request const& request, memory_handle& handle) NOEXP;
-	void allocate_tow(memory_request_2 const& request, same_pair<memory_handle>& handles) NOEXP;
+	void allocate_tow(memory_request_2 const& requests, same_pair<memory_handle>& handles) NOEXP;
 
 	bool deallocate(memory_handle& handle) NOEXP;
 
@@ -92,7 +91,7 @@ private: // private helper functions
 
 	INLINE void handle_registry_2 (
 		void** ptr_1, void** ptr_2,
-		memory_allocation_info const& allocation, memory_request_2 const& request,
+		memory_allocation_info const& allocation, memory_request_2 const& requests,
 		u32& index_1, u32& index_2
 	) NOEXP;
 

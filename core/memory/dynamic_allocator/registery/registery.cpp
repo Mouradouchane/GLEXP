@@ -32,7 +32,7 @@ memory_registry::memory_registry() NOEXP {
 
 	// allocate list memory
 	memory_handle_g ghand = core::memory::allocate(
-		memory_request_g{
+		memory_request{
 			.size = this->size,
 			.tag = subsystem_memory_tag::memory_system
 		}
@@ -57,15 +57,17 @@ memory_registry::memory_registry() NOEXP {
 
 memory_registry::memory_registry(u32 register_capacity) NOEXP {
 	
+	core::allocator g_allocator;
+
 	// set variables
 	this->capacity = (register_capacity) ? register_capacity : memory_registry::default_register_capacity;
 	this->size = sizeof(memory_allocation) * this->capacity;
 
 	// allocate list memory
-	this->handle = core::global_allocator::allocate(
-		memory_request_g{
+	this->handle = g_allocator.allocate(
+		memory_request{
 			.size = this->size,
-			.tag = subsystem_memory_tag::memory_system
+			.tag = (u8)subsystem_memory_tag::memory_system
 		}
 	);
 
@@ -86,9 +88,10 @@ memory_registry::memory_registry(u32 register_capacity) NOEXP {
 */
 
 memory_registry::~memory_registry() NOEXP {
+	core::allocator g_allocator;
 
 	// [WARNNING] : any allocations left registred in register will be lost !
-	core::global_allocator::deallocate(this->handle);
+	g_allocator.deallocate(this->handle);
 
 	this->size     = 0;
 	this->capacity = 0;

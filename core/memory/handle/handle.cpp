@@ -90,7 +90,7 @@ memory_handle::memory_handle(memory_handle& handle_to_move) NOEXP {
 	operator's
 */
  // move ownership
-memory_handle& memory_handle::operator= (memory_handle&& handle_to_move) NOEXP{
+memory_handle& memory_handle::operator= (memory_handle&& handle_to_move) NOEXP {
 		  
 	// deallocate memory if we have
     if (_ptr_) {
@@ -153,6 +153,14 @@ memory_handle& memory_handle::operator= (int) NOEXP {
 	_size_           = 0;
 
 	return *this;
+}
+
+string memory_handle::strtag() NOEXP {
+	allocator_type atype = _allocator_->type();
+	switch (atype) {
+		case allocator_type::global : { return core::to_string((subsystem_memory_tag)_tag_); } break;
+		default: { return core::to_string((memory_tag)_tag_); } break;
+	};
 }
 
 /*

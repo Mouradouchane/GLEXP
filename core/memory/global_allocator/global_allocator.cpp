@@ -10,27 +10,28 @@
 #include "global_allocator.hpp"
 
 #define GLOBAL_ALLOCATOR_NAME "global allocator"
-#define GLOBAL_ALLOCATOR_HIGH_MEMORY_USAGE_WARN() CORE_WARN(0, HIGH_MEMORY_USAGE_DETECTED, GLOBAL_ALLOCATOR_NAME, global_allocator_internals::peak_size);
+#define GLOBAL_ALLOCATOR_HIGH_MEMORY_USAGE_WARN() CORE_WARN(0, HIGH_MEMORY_USAGE_DETECTED, GLOBAL_ALLOCATOR_NAME, ::peak_size);
 
 static std::shared_ptr<spdlog::logger> _core_global_alloc_logger_ = nullptr;
 #define _LOGGER_ _core_global_alloc_logger_
 
-namespace global_allocator_internals {
+// private namespace for global allocator variables
+namespace {
 
 	#ifdef DEBUG // to keep track with each sub-system memory usage
-		static u64 sections_sizes[MAX_MEMORY_TAGS] = { 0u };
+		u64 sections_sizes[MAX_MEMORY_TAGS] = { 0u };
 	#endif
 
-	static core::atomic_lock allocator_lock();
-	static u64 total_size = 0; // size of all sections
-	static u64 peak_size  = 0; // max memory we reach
+	core::atomic_lock ga_lock();
+	u64 total_size = 0; // size of all sections
+	u64 peak_size  = 0; // max memory we reach
 
-	static bool is_init = false;
+	bool is_init = false;
 
-}; // namespace global_allocator_internals end
+}; // namespace  end
 
 void core::allocator::init() NOEXP {
-	if (!global_allocator_internals::is_init) {
+	if (!::is_init) {
 	#ifdef DEBUG
 		_core_global_alloc_logger_ = CORE_GET_LOGGER(MEMORY_ALLOCATOR_LOGGER);
 	#else 
@@ -85,13 +86,14 @@ void core::allocator::init() NOEXP {
 
 	#endif
 
-		global_allocator_internals::is_init = true;
+		new (::ga_lock) core::atomic_lock();
+		::is_init = true;
 	}
 
 } // init end
 
 memory_handle core::allocator::allocate(memory_request const& request) NOEXP {
-	core::atomic_scope_lock sc(global_allocator_internals::allocator_lock);
+	core::atomic_scope_lock sc( (core::atomic_lock&)ga_lock );
 
 	// allocate memory
 	void* ptr = new byte[request.size];
@@ -100,19 +102,19 @@ memory_handle core::allocator::allocate(memory_request const& request) NOEXP {
 
 		// update variables
 	#ifdef DEBUG
-		global_allocator_internals::sections_sizes[(u8)request.tag] += request.size;
+		::sections_sizes[(u8)request.tag] += request.size;
 	#endif
 
-		global_allocator_internals::total_size += request.size;
+		::total_size += request.size;
 
 	#ifdef DEBUG
-		if (global_allocator_internals::total_size > global_allocator_internals::peak_size) {
-			global_allocator_internals::peak_size = global_allocator_internals::total_size;
+		if (::total_size > ::peak_size) {
+			::peak_size = ::total_size;
 			GLOBAL_ALLOCATOR_HIGH_MEMORY_USAGE_WARN();
 		}
 
 		CORE_DEBUG(0, "global-allocator: new memory allocated {} for {}.",
-			core::bytes_to_string(request.size), core::to_string(request.tag)
+			core::bytes_to_string(request.size), core::to_string((subsystem_memory_tag)request.tag)
 		);
 	#endif
 
@@ -121,54 +123,54 @@ memory_handle core::allocator::allocate(memory_request const& request) NOEXP {
 		);
 	}
 	else {
-		CORE_FATAL_F(GLOBAL_ALLOCATOR_FAILED, request.size, core::to_string(request.tag));
+		CORE_FATAL_F(GLOBAL_ALLOCATOR_FAILED, request.size, core::to_string((subsystem_memory_tag)request.tag));
 		return memory_handle();
 	}
 
 }
 
-same_pair<memory_handle> core::allocator::allocate_tow(memory_request const& request_1, memory_request const& request_2) NOEXP {
-	core::atomic_scope_lock sc(global_allocator_internals::allocator_lock);
+same_pair<memory_handle> core::allocator::allocate_tow( memory_request_2 const& tow_requests ) NOEXP {
+	core::atomic_scope_lock sc( (core::atomic_lock&)ga_lock );
 
 	// allocate memory
-	void* ptr1 = new byte[request_1.size];
-	void* ptr2 = new byte[request_2.size];
+	void* ptr1 = new byte[tow_requests.size_1];
+	void* ptr2 = new byte[tow_requests.size_2];
 
 	// try mark the memory with tag
-	if ((u8)request_1.tag < MAX_MEMORY_TAGS && (u8)request_2.tag < MAX_MEMORY_TAGS) {
+	if ((u8)tow_requests.tag_1 < MAX_MEMORY_TAGS && (u8)tow_requests.tag_2 < MAX_MEMORY_TAGS) {
 	
 	#ifdef DEBUG
 		// update variables
-		global_allocator_internals::sections_sizes[(u8)request_1.tag] += request_1.size;
-		global_allocator_internals::sections_sizes[(u8)request_2.tag] += request_2.size;
+		::sections_sizes[(u8)tow_requests.tag_1] += tow_requests.size_1;
+		::sections_sizes[(u8)tow_requests.tag_2] += tow_requests.size_2;
 	#endif
 
-		global_allocator_internals::total_size += request_1.size + request_2.size;
+		::total_size += tow_requests.size_1 + tow_requests.size_2;
 
 	#ifdef DEBUG
-		if (global_allocator_internals::total_size > global_allocator_internals::peak_size) {
-			global_allocator_internals::peak_size = global_allocator_internals::total_size;
+		if (::total_size > ::peak_size) {
+			::peak_size = ::total_size;
 			GLOBAL_ALLOCATOR_HIGH_MEMORY_USAGE_WARN();
 		}
 
 		CORE_DEBUG(0, "global-allocator: new pair memory allocated {} for {} and {}.",
-			core::bytes_to_string(request_1.size + request_2.size), 
-			core::to_string(request_1.tag), core::to_string(request_2.tag)
+			core::bytes_to_string(tow_requests.size_1 + tow_requests.size_2), 
+			core::to_string((subsystem_memory_tag)tow_requests.tag_1), core::to_string((subsystem_memory_tag)tow_requests.tag_2)
 		);
 	#endif
 
 		return same_pair<memory_handle> {
 			memory_handle(
-				allocator_response::success, this , ptr1, (u8)request_1.tag , -1 , -1 , request_1.size
+				allocator_response::success, this , ptr1, (u8)tow_requests.tag_1 , -1 , -1 , tow_requests.size_1
 			),
 			memory_handle(
-				allocator_response::success, this , ptr1, (u8)request_2.tag , -1 , -1 , request_2.size
+				allocator_response::success, this , ptr1, (u8)tow_requests.tag_2 , -1 , -1 , tow_requests.size_2
 			)
 		};
 	}
 	else {
-		CORE_FATAL_F(GLOBAL_ALLOCATOR_FAILED, request_1.size, core::to_string(request_1.tag));
-		CORE_FATAL_F(GLOBAL_ALLOCATOR_FAILED, request_2.size, core::to_string(request_2.tag));
+		CORE_FATAL_F(GLOBAL_ALLOCATOR_FAILED, tow_requests.size_1, core::to_string((subsystem_memory_tag)tow_requests.tag_1));
+		CORE_FATAL_F(GLOBAL_ALLOCATOR_FAILED, tow_requests.size_2, core::to_string((subsystem_memory_tag)tow_requests.tag_2));
 
 		return same_pair<memory_handle>{
 			memory_handle(),
@@ -179,7 +181,7 @@ same_pair<memory_handle> core::allocator::allocate_tow(memory_request const& req
 }
 
 void core::allocator::deallocate(memory_handle& handle) NOEXP {
-	core::atomic_scope_lock sc(global_allocator_internals::allocator_lock);
+	core::atomic_scope_lock sc( (core::atomic_lock&)ga_lock );
 
 	if (handle._ptr_) {
 
@@ -187,11 +189,11 @@ void core::allocator::deallocate(memory_handle& handle) NOEXP {
 		delete[] handle._ptr_;
 
 		// update allocator variables
-		global_allocator_internals::total_size -= handle._size_;
+		::total_size -= handle._size_;
 
 	#ifdef DEBUG 
 		if( (u8)handle._tag_ < MAX_MEMORY_TAGS ){
-			global_allocator_internals::sections_sizes[(u8)handle._tag_] -= handle._size_;
+			::sections_sizes[(u8)handle._tag_] -= handle._size_;
 
 			CORE_DEBUG(0, "global-allocator: memory {} is deallocated , used for {} size {}." , 
 				core::pointer_to_hex_string(handle._ptr_), core::to_string((subsystem_memory_tag)handle._tag_),
@@ -215,22 +217,22 @@ void core::allocator::deallocate(memory_handle& handle) NOEXP {
 }
 
 
-u64 core::allocator::allocated_memory() NOEXP {
-	return global_allocator_internals::total_size;
+DLL_API u64 global_allocator::allocated_memory() NOEXP {
+	return ::total_size;
 }
 
-u64 core::allocator::allocated_memory(u8 section_memory_tag) NOEXP {
+DLL_API u64 global_allocator::allocated_memory(subsystem_memory_tag section_memory_tag) NOEXP {
 #ifdef DEBUG
 	u8 index = (u8)section_memory_tag;
-	return ( index < MAX_MEMORY_TAGS) ? global_allocator_internals::sections_sizes[ index ] : 0;
+	return ( index < MAX_MEMORY_TAGS) ? ::sections_sizes[ index ] : 0;
 #else
 	return 0;
 #endif
 }
 
-u64 core::allocator::peak_memory_usage() NOEXP {
+DLL_API u64 global_allocator::peak_memory_usage() NOEXP {
 #ifdef DEBUG
-	return global_allocator_internals::peak_size;
+	return ::peak_size;
 #else
 	return 0;
 #endif

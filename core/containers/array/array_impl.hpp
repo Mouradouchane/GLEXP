@@ -24,7 +24,7 @@
 */
 
 template<typename type>
-core::array<type>::array(u32 elements_count, memory_tag tag) NOEXP {
+core::array<type>::array(u32 elements_count, subsystem_memory_tag tag) NOEXP {
 
 }
 
@@ -39,7 +39,7 @@ core::array<type>::array(u32 elements_count, core::dynamic_allocator& allocator,
 		memory_request{
 			.size = _size_ , 
 			.alignement = 0 , 
-			.tag = tag,
+			.tag = (u8)tag,
 			.block_index = 0,
 	        .wait_for_memory_block = false,
 	        .try_other_memory_blocks = true
@@ -105,7 +105,7 @@ core::array<type>::array(core::array<type> const& array_to_copy) NOEXP {
 		}
 	}
 
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0,"new core::array<{}>[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
+	CORE_DEBUG_HPP(_arr_hpp_lgr_,0,"new core::array<{}>[{}] created for {} with size {}.", _typename_, _capacity_, _handle_.strtag(), _size_);
 }
 
 template<typename type> // move constructor 
@@ -130,7 +130,7 @@ core::array<type>::array(core::array<type> && array_to_move) NOEXP {
 	_resize_value_ = array_to_move._resize_value_;
 
 	// clear other array
-	array_to_move._handle_ = memory_handle_g{ 0 };
+	array_to_move._handle_ = memory_handle{ 0 };
 	array_to_move._begin_  = nullptr;
 
 	CORE_DEBUG_HPP(_arr_hpp_lgr_, 0, "moved ownership to new core::array< {} >[{}] created for {} with size {} .", _typename_, _capacity_, core::to_string(_handle_.tag()), _size_);
@@ -156,8 +156,7 @@ core::array<type>::~array() NOEXP {
 	/*
 		note: handle destructor will deallocate memory automatically
 	*/ 
-
-	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "destructed core::array< {} >[{}] used for {} .", _typename_, _capacity_, core::to_string(_handle_.tag()));
+	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "destructed core::array< {} >[{}] used for {} .", _typename_, _capacity_, _handle_.strtag());
 }
 
 
@@ -412,7 +411,7 @@ void core::array<type>::sort(
 template<typename type>
 void core::array<type>::reallocate(core::array<type>& array_, bool destruct_elements) NOEXP {
 
-	core::dynamic_allocator* allocator = array_._handle_.allocator();
+	core::allocator* allocator = array_._handle_.allocator();
 
 	// allocate new memory
 	memory_handle new_handle = allocator->allocate(

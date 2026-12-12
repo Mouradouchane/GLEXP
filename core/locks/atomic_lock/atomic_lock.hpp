@@ -72,13 +72,13 @@ namespace core {
 
 	private:
 		// not allowed constructor's 
-		atomic_lock(atomic_lock& other) = delete;
-		atomic_lock(atomic_lock&& other) = delete;
+		atomic_lock(atomic_lock & other) = delete;
+		atomic_lock(atomic_lock && other) = delete;
 		atomic_lock(atomic_lock const& other) = delete;
 
 		// not allowed operator's
-		atomic_lock& operator=(atomic_lock& other) = delete;
-		atomic_lock& operator=(atomic_lock&& other) = delete;
+		atomic_lock& operator=(atomic_lock & other) = delete;
+		atomic_lock& operator=(atomic_lock && other) = delete;
 		atomic_lock& operator=(atomic_lock const& other) = delete;
 
 	};

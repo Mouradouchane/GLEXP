@@ -65,9 +65,8 @@ namespace tester {
 	}
 
 	void init() { 
-
 		core::logger::init("tester_logger" , core::logger::verbosity_level::trace);
-		core::global_allocator::init();
+		core::allocator g_allocator;
 
 		/*
 			note: add your unit-tests here

@@ -24,7 +24,7 @@ namespace core {
 	*/
 	DLL_API_CLASS memory_registry {
 	private:
-		memory_handle_g    handle;
+		memory_handle      handle;
 		memory_allocation* list = nullptr; // registry memory
 
 		u64 size     = 0; // list size in byte

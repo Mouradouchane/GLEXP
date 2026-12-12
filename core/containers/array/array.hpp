@@ -31,7 +31,7 @@ public:
 		constructor's
 	*/
 	array() NOEXP = default;
-	array(u32 elements_count, memory_tag tag) NOEXP;
+	array(u32 elements_count, subsystem_memory_tag tag) NOEXP;
 	array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP;
 	array(u32 elements_count, core::arena_allocator&   allocator, memory_tag tag) NOEXP;
 	array(core::array<type> const& array_to_copy) NOEXP; // copy

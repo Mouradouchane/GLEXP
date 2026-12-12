@@ -7,9 +7,9 @@
 
 namespace core {
 
-	// this used to lock a atomic_lock on scope level and unlock automatically in end of scope .
-	// note: this use wait_for_lock which mean 
-	DLL_API_CLASS atomic_scope_lock {
+// this used to lock a atomic_lock on scope level and unlock automatically in end of scope .
+// note: this use wait_for_lock which mean 
+DLL_API_CLASS atomic_scope_lock {
 
 	private:
 		core::atomic_lock* _lock_;
@@ -24,17 +24,14 @@ namespace core {
 
 	private:
 		// not allowed constructor's 
-		atomic_scope_lock(atomic_scope_lock & other)      = delete;
-		atomic_scope_lock(atomic_scope_lock && other)     = delete;
-		atomic_scope_lock(atomic_scope_lock const& other) = delete;
+		atomic_scope_lock() NOEXP = delete;
+		atomic_scope_lock(atomic_scope_lock && other) = delete;
 
 		// not allowed operator's
-		atomic_scope_lock& operator=(atomic_scope_lock & other)      = delete;
-		atomic_scope_lock& operator=(atomic_scope_lock && other)     = delete;
-		atomic_scope_lock& operator=(atomic_scope_lock const& other) = delete;
+		atomic_scope_lock& operator=(atomic_scope_lock && other) = delete;
 
-	};
-	// class atomic_scope_lock end
+};
+// class atomic_scope_lock end
 
 
 }
