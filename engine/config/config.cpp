@@ -1,3 +1,4 @@
+#if 0
 #pragma once
 
 #ifndef CONFIG_CPP
@@ -183,4 +184,5 @@ namespace config {
 } 
 // config namespace end
 
+#endif
 #endif

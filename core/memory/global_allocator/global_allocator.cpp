@@ -22,7 +22,7 @@ namespace {
 		u64 sections_sizes[MAX_MEMORY_TAGS] = { 0u };
 	#endif
 
-	core::atomic_lock ga_lock();
+	core::atomic_lock ga_lock;
 	u64 total_size = 0; // size of all sections
 	u64 peak_size  = 0; // max memory we reach
 
@@ -86,14 +86,13 @@ void core::allocator::init() NOEXP {
 
 	#endif
 
-		new (::ga_lock) core::atomic_lock();
 		::is_init = true;
 	}
 
 } // init end
 
 memory_handle core::allocator::allocate(memory_request const& request) NOEXP {
-	core::atomic_scope_lock sc( (core::atomic_lock&)ga_lock );
+	core::atomic_scope_lock sc( ::ga_lock );
 
 	// allocate memory
 	void* ptr = new byte[request.size];

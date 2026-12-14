@@ -6,7 +6,7 @@
 #include "core/macros.hpp"
 
 #ifdef WINDOWS
-    #include "engine/icon/resource.h"
+    #include "game/icon/resource.h"
     
     // exclude rarely-used stuff from windows
     #define WIN32_LEAN_AND_MEAN

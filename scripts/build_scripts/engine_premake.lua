@@ -8,7 +8,7 @@ utility = require("utility_functions")
 
 local engine = {
     project_name     = "engine",
-    name             =  "glexp",
+    name             = "engine",
     kind             = "StaticLib",
     arch             = "x64",
     lang             = "C++",
@@ -17,9 +17,9 @@ local engine = {
 
 local link_with = {
     core_debug        = utility.s_paths.debug   .. "/core/core.lib" ,
-    core_release       = utility.s_paths.release .. "/core/core.lib",
-	core_dll_debug   = utility.s_paths.build  .. "/core_d.lib" ,
-	core_dll_release  = utility.s_paths.build  .. "/core_d.lib" ,
+    core_release      = utility.s_paths.release .. "/core/core.lib",
+	core_dll_debug    = utility.s_paths.build   .. "/core_d.lib" ,
+	core_dll_release  = utility.s_paths.build   .. "/core_d.lib" ,
 }
 
 -- function run( )
@@ -61,9 +61,6 @@ local link_with = {
 		} 
 	)
 
-	-- engine exe icon
-	filter ( "system:windows" )
-	icon( utility.s_paths.engine .. "/icon.ico" )
 
 	--------------------------------------------
 	-- engine project --> release config

@@ -16,6 +16,9 @@ core = require("./scripts/build_scripts/core_premake")
 -- engine project 
 engine = require("./scripts/build_scripts/engine_premake")
 
+-- game project 
+engine = require("./scripts/build_scripts/game_premake")
+
 -- sandbox project
 
 -- tools : tester projet 

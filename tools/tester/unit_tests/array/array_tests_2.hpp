@@ -4,7 +4,8 @@
 #ifndef DYNAMIC_ARRAY_TESTS
 #define DYNAMIC_ARRAY_TESTS
 
-#include "core/containers/arrays/array.hpp"
+#include "core/memory/dynamic_allocator/dynamic_allocator.hpp"
+#include "core/containers/array/array_impl.hpp"
 
 #ifndef TESTER_MEMORY_ALLOCATOR
 #define TESTER_MEMORY_ALLOCATOR
@@ -26,7 +27,7 @@ core::dynamic_allocator allocator(__params__);
 bool dynamic_arr_t_construction_basics() {
   core::array<int> arr(10,allocator, memory_tag::event);  // Capacity 10, resize 5
 
-  if (arr.elements_count() != 10) return false;
+  if (arr.capacity() != 10) return false;
   if (arr.size() != sizeof(int) * 10) return false;
   if (arr.begin() == nullptr) return false;
 
@@ -40,12 +41,12 @@ bool dynamic_arr_t_push_and_resize_trivial() {
   // Push 3 elements to force a resize
   arr.push(10);
   arr.push(20);
-  if (arr.elements_count() != 2)
+  if (arr.capacity() != 2)
     return false;  // Capacity should still be 2 before next push
 
   arr.push(30);  // Forces a resize
 
-  if (arr.elements_count() != 4) return false;     // New capacity should be 4
+  if (arr.capacity() != 4) return false;     // New capacity should be 4
   if (arr.get_push_index() != 3) return false;  // Logical size should be 3
 
   if (arr[0] != 10 || arr[1] != 20 || arr[2] != 30) return false;
@@ -62,7 +63,7 @@ bool dynamic_arr_t_push_and_resize_nontrivial() {
   arr.push("Test2");  // Forces resize with std::string
   arr.push("Test3");  // Forces another resize
 
-  if (arr.elements_count() != 3) return false;     // Capacity should be 3
+  if (arr.capacity() != 3) return false;     // Capacity should be 3
   if (arr.get_push_index() != 3) return false;  // Logical size should be 3
 
   if (arr[0] != "Test1" || arr[1] != "Test2" || arr[2] != "Test3") return false;
@@ -118,7 +119,7 @@ bool dynamic_arr_t_copy_assignment_nontrivial() {
   core::array<std::string> copy(1, 1);
   copy = original;  // Test the operator= we fixed
 
-  if (copy.elements_count() != 2 || copy.get_push_index() != 2) return false;
+  if (copy.capacity() != 2 || copy.get_push_index() != 2) return false;
   if (copy[0] != "A" || copy[1] != "B") return false;
 
   // Ensure deep copy (original still works independently)
@@ -148,7 +149,7 @@ bool dynamic_arr_t_empty_pop_handling() {
 
 bool dynamic_arr_t_construct_count_size_and_begin_end() {
     core::array<int> arr(10, 5); // Initial capacity 10, resize factor 5
-    if (arr.elements_count() != 10) return false;
+    if (arr.capacity() != 10) return false;
     if (arr.size() != sizeof(int) * 10) return false;
     if (arr.begin() == nullptr) return false;
     if (arr.end() != arr.begin() + 10) return false;
@@ -171,7 +172,7 @@ bool dynamic_arr_t_push_and_auto_resize() {
     arr.push(20);
     arr.push(30); // Should trigger resize from 2 to 4
 
-    if (arr.elements_count() != 4) return false;
+    if (arr.capacity() != 4) return false;
     if (arr[2] != 30) return false;
     return true;
 }

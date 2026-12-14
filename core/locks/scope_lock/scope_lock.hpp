@@ -10,25 +10,22 @@ namespace core {
 // this used to lock a atomic_lock on scope level and unlock automatically in end of scope .
 // note: this use wait_for_lock which mean 
 DLL_API_CLASS atomic_scope_lock {
+private:
+	core::atomic_lock* _lock_;
+	id32 _id_;
 
-	private:
-		core::atomic_lock* _lock_;
-		id32 _id_;
+	// not allowed constructor's 
+	atomic_scope_lock() NOEXP = delete;
+	atomic_scope_lock(atomic_scope_lock && other) NOEXP = delete;
+	// not allowed operator's
+	atomic_scope_lock& operator=(atomic_scope_lock && other) NOEXP = delete;
 
-	public:
-		// constructor
-		atomic_scope_lock(core::atomic_lock const& target_lock) NOEXP;
+public:
+	// constructor
+	atomic_scope_lock(core::atomic_lock const& target_lock) NOEXP;
 
-		// destructor
-		~atomic_scope_lock() NOEXP;
-
-	private:
-		// not allowed constructor's 
-		atomic_scope_lock() NOEXP = delete;
-		atomic_scope_lock(atomic_scope_lock && other) = delete;
-
-		// not allowed operator's
-		atomic_scope_lock& operator=(atomic_scope_lock && other) = delete;
+	// destructor
+	~atomic_scope_lock() NOEXP;
 
 };
 // class atomic_scope_lock end
