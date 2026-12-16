@@ -1,3 +1,4 @@
+#if 0
 #pragma once 
 
 #ifndef ENGINE_CPP
@@ -196,4 +197,5 @@ void shutdown() {
 
 } // engine namespace end
 
+#endif
 #endif

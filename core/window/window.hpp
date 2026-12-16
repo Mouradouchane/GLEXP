@@ -1,20 +1,28 @@
 #pragma once 
 
-#ifndef CORE_WINDOW_HPP
-#define CORE_WINDOW_HPP
+#ifndef WINDOW_HPP
+#define WINDOW_HPP
 
 #include "core/macros.hpp"
 #include "core/types.hpp"
 #include "core/strings/string.hpp"
 
+#ifdef WINDOWS
+	// exclude rarely-used stuff from windows
+	#define WIN32_LEAN_AND_MEAN
+	// windows header files
+	#include <SDKDDKVer.h>
+#include <windows.h>
+#endif
+
 #include "libs/glfw/glfw3.h"
 
 // window default macros
-#define CORE_DEFAULT_WINDOW_X 0
-#define CORE_DEFAULT_WINDOW_Y 0
+#define DEFAULT_WINDOW_X 0
+#define DEFAULT_WINDOW_Y 0
 
-#define CORE_DEFAULT_WINDOW_WIDTH  800
-#define CORE_DEFAULT_WINDOW_HEIGHT 600
+#define DEFAULT_WINDOW_WIDTH  800
+#define DEFAULT_WINDOW_HEIGHT 600
 
 #define FPS
 #define DEFAULT_FRAME_RATE 60
@@ -22,6 +30,7 @@
 // window errors/warning macros
 #define INVALID_WINDOW_OBJECT "window {} internal object is nullptr !"
 #define FAILED_TO_CREATE_WINDOW "failed to create window '{}' interal object !"
+
 /*
 	few window types and enums
 */
@@ -50,66 +59,75 @@ enum class window_resize : u8 {
 	resizeable     = 1
 };
 
+struct window_info {
+	string          _name_;
+	window_position _position_;
+	window_size     _size_;
+	window_mode     _mode_;
+	window_resize   _resize_;
+	u32             _fps_;
+};
+
 namespace core {
 
-	/*
-		class window used to create gui window
-		note : using GLFW for now
-	*/
+/*
+	class window used to create gui window
+	note : using GLFW for now
+*/
+	
+DLL_API_CLASS window {
+	private :
+		// window variables
+		GLFWwindow* _glfw_window_object_ = nullptr;
 
-	DLL_API_CLASS window {
-		private :
-			// window variables
-			GLFWwindow* _glfw_window_object_ = nullptr;
+		string _name_ = "";
 
-			STRING _name_ = "";
+		window_position _position_ { 
+			.x = DEFAULT_WINDOW_X,
+			.y = DEFAULT_WINDOW_Y
+		};
 
-			window_position _position_ { 
-				.x = CORE_DEFAULT_WINDOW_X,
-				.y = CORE_DEFAULT_WINDOW_Y
-			};
+		window_size _size_ {
+			.width  = DEFAULT_WINDOW_WIDTH,
+			.height = DEFAULT_WINDOW_HEIGHT
+		};
 
-			window_size _size_ {
-				.width  = CORE_DEFAULT_WINDOW_WIDTH,
-				.height = CORE_DEFAULT_WINDOW_HEIGHT
-			};
+		window_mode   _mode_   = window_mode::window;
+		window_resize _resize_ = window_resize::resizeable;
 
-			window_mode   _mode_   = window_mode::window;
-			window_resize _resize_ = window_resize::resizeable;
+		u32 _fps_ = DEFAULT_FRAME_RATE;
 
-			u32 _fps_ = DEFAULT_FRAME_RATE;
-
-		public:
-			// constructor
-			window(STRING const& name, window_size size, window_position position) NOEXP;
-			window(
-				STRING const& name, window_size size, window_position position, window_resize resize, window_mode mode
-			) NOEXP;
+	public:
+		// constructor
+		window() NOEXP = default;
+		window(string const& name, window_size size, window_position position) NOEXP;
+		window(string const& name, window_size size, window_position position, window_mode mode, window_resize resize) NOEXP;
 			
-			// destructor
-			~window() NOEXP;
+		// destructor
+		~window() NOEXP;
 
-			// public functions
-			window_position  get_position() NOEXP;
-			window_size      get_size()     NOEXP;
-			window_mode		 get_mode()     NOEXP;
-			window_resize    get_resize()   NOEXP;
- 			STRING           get_name()     NOEXP;
+		// public functions
+		window_position  get_position() NOEXP;
+		window_size      get_size()     NOEXP;
+		window_mode		 get_mode()     NOEXP;
+		window_resize    get_resize()   NOEXP;
+ 		string           get_name()     NOEXP;
 
-			window_internal_object get_internal_object() NOEXP;
-			window_internal_object get_internal_object() const NOEXP;
+		window_internal_object get_internal_object() NOEXP;
+		window_internal_object get_internal_object() const NOEXP;
 
-			void change_name(STRING const& new_name) NOEXP;
-			void change_size(window_size new_size)   NOEXP;
-			void change_position(window_position new_poisiton) NOEXP;
-			void change_frame_rate(u32 new_frame_rate) NOEXP;
-			void change_mode(window_mode new_mode) NOEXP;
+		void set_name(string const& new_name) NOEXP;
+		void set_size(window_size new_size)   NOEXP;
+		void set_position(window_position new_poisiton) NOEXP;
+		void set_frame_rate(u32 new_frame_rate) NOEXP;
+		void set_mode(window_mode new_mode) NOEXP;
 
 
-		private: // few private helper functions
-			INLINE void handle_window_mode(window_mode new_mode , u32 new_fps) NOEXP;
+	private: // few private helper functions
+		INLINE void handle_window_mode(window_mode new_mode , u32 new_fps) NOEXP;
 
-	}; // class window end
+}; // class window end
+
 
 } // namespace core end
 

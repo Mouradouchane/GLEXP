@@ -4,22 +4,14 @@
 #define MAIN_ENTRY_CPP
 
 #include "core/macros.hpp"
+#include "core/window/window.hpp"
 
 #ifdef WINDOWS
     #include "game/icon/resource.h"
-    
-    // exclude rarely-used stuff from windows
-    #define WIN32_LEAN_AND_MEAN
-    // windows header files
-	#include <SDKDDKVer.h>
-    #include <windows.h>
 #endif
 
-#include "core/logger/logger.hpp"
 #include "engine/engine.hpp"
-
-// todo: create and enable logger
-#define _LOGGER_ nullptr
+#include "game/game.hpp"
 
 #ifdef WINDOWS
     int APIENTRY wWinMain(
@@ -30,11 +22,9 @@
 #endif
 {
 
-    CORE_FATAL_IF(engine::init(), 0, ENGINE_INIT_FAILED);
-
-    engine::run();
-
-    engine::shutdown();
+    game::init();
+    game::run();
+    game::shutdown();
 
     return 0;
 }

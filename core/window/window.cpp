@@ -14,7 +14,10 @@
 
 #define _LOGGER_ _window_logger_cpp_
 
-// constructor
+/*
+	constructor's
+*/
+
 core::window::window(STRING const& name, window_size size, window_position position) NOEXP {
 
 	this->_glfw_window_object_ = glfwCreateWindow(
@@ -33,12 +36,12 @@ core::window::window(STRING const& name, window_size size, window_position posit
 	this->_name_ = name;
 #endif
 
-	this->change_position(position);
-	this->change_size(size);
+	this->set_position(position);
+	this->set_size(size);
 }
 
 core::window::window(
-	STRING const& name, window_size size, window_position position, window_resize resize, window_mode mode
+	STRING const& name, window_size size, window_position position, window_mode mode, window_resize resize
 ) NOEXP {
 
 	this->_glfw_window_object_ = glfwCreateWindow(
@@ -59,21 +62,26 @@ core::window::window(
 
 	this->_resize_ = resize;
 
-	this->change_position(position);
-	this->change_size(size);
+	this->set_position(position);
+	this->set_size(size);
 
 	this->handle_window_mode(mode , this->_fps_);
 }
 
 
-// destructor
+/*
+	destructor
+*/
 core::window::~window() NOEXP {
 
 	glfwDestroyWindow(this->_glfw_window_object_);
 }
 
-// public functions
-window_position  core::window::get_position() NOEXP{
+
+/*
+	public functions
+*/
+window_position  core::window::get_position() NOEXP {
 	return this->_position_;
 }
 
@@ -101,7 +109,7 @@ window_internal_object core::window::get_internal_object() const NOEXP {
 	return window_internal_object{ this->_glfw_window_object_ };
 }
 
-void core::window::change_name(STRING const& new_name) NOEXP {
+void core::window::set_name(STRING const& new_name) NOEXP {
 
 #ifdef DEBUG
 	if (this->_glfw_window_object_ == nullptr) {
@@ -117,7 +125,7 @@ void core::window::change_name(STRING const& new_name) NOEXP {
 	glfwSetWindowTitle(this->_glfw_window_object_, this->_name_.c_str());
 }
 
-void core::window::change_size(window_size new_size) NOEXP {
+void core::window::set_size(window_size new_size) NOEXP {
 
 #ifdef DEBUG
 	if (this->_glfw_window_object_ == nullptr) {
@@ -131,7 +139,7 @@ void core::window::change_size(window_size new_size) NOEXP {
 	glfwSetWindowSize(this->_glfw_window_object_, this->_size_.width, this->_size_.height);
 }
 
-void core::window::change_position(window_position new_poisiton) NOEXP {
+void core::window::set_position(window_position new_poisiton) NOEXP {
 
 #ifdef DEBUG
 	if (this->_glfw_window_object_ == nullptr) {
@@ -145,12 +153,12 @@ void core::window::change_position(window_position new_poisiton) NOEXP {
 	glfwSetWindowPos(this->_glfw_window_object_, this->_position_.x, this->_position_.y);
 }
 
-void core::window::change_frame_rate(u32 new_frame_rate) NOEXP {
+void core::window::set_frame_rate(u32 new_frame_rate) NOEXP {
 
 	this->handle_window_mode(this->_mode_ , new_frame_rate);
 }
 
-void core::window::change_mode(window_mode new_mode) NOEXP {
+void core::window::set_mode(window_mode new_mode) NOEXP {
 
 	this->handle_window_mode(new_mode, this->_fps_);
 }
