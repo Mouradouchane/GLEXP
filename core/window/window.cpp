@@ -38,6 +38,8 @@ core::window::window(STRING const& name, window_size size, window_position posit
 
 	this->set_position(position);
 	this->set_size(size);
+
+	glfwMakeContextCurrent(_glfw_window_object_);
 }
 
 core::window::window(
@@ -66,6 +68,8 @@ core::window::window(
 	this->set_size(size);
 
 	this->handle_window_mode(mode , this->_fps_);
+
+	glfwMakeContextCurrent(_glfw_window_object_);
 }
 
 
@@ -74,14 +78,14 @@ core::window::window(
 */
 core::window::~window() NOEXP {
 
-	glfwDestroyWindow(this->_glfw_window_object_);
+	if(_glfw_window_object_) glfwDestroyWindow(_glfw_window_object_);
 }
 
 
 /*
 	public functions
 */
-window_position  core::window::get_position() NOEXP {
+window_position core::window::get_position() NOEXP {
 	return this->_position_;
 }
 
@@ -166,9 +170,8 @@ void core::window::set_mode(window_mode new_mode) NOEXP {
 // private helper functions
 INLINE void core::window::handle_window_mode(window_mode new_mode, u32 new_fps) NOEXP {
 	
-	/*
-		todo: debug this 
-	*/
+	// todo: debug this 
+	// DEBUG_BREAK;
 
 	this->_mode_ = new_mode;
 	this->_fps_  = new_fps;

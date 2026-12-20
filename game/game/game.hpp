@@ -16,20 +16,20 @@ enum class game_response : u8 {
 	here is all high level functions to controll and do what you want 
 	with core and engine
 */
+
 namespace game {
 
-	game_response init()     NOEXP;
-	game_response render()   NOEXP;
+	// load game assets and configs here
+	game_response init()     NOEXP; 
+
+	// game start here
 	void          run()      NOEXP;
+
+	// optional: save game data , etc...
 	game_response shutdown() NOEXP;
 
-	game_response render_window() NOEXP;
-
-	game_response set_window_config() NOEXP;
-	window_info   get_window_config() NOEXP;
-
-	game_response load_configs()  NOEXP;
-	game_response load_assets()   NOEXP;
+	game_response load_config() NOEXP;
+	game_response load_asset()  NOEXP;
 
 };
 // game namespace end

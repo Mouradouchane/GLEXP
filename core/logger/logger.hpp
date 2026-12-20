@@ -102,6 +102,7 @@ namespace core {
 #define REFS_LOGGER             "REF_COUNTERS"  
 #define DATA_STRUCTER_LOGGER	"DATA_STRUCTER"
 #define UNIT_TESTER_LOGGER      "TESTER"
+#define ENGINE_LOGGER           "ENGINE"
 
 /*
 	get/set logger macros

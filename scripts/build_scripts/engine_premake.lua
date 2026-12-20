@@ -13,6 +13,7 @@ local engine = {
     arch             = "x64",
     lang             = "C++",
     lang_version     = "C++20",
+	
 }
 
 local link_with = {
@@ -73,8 +74,8 @@ local link_with = {
 	-- compiled exe and obj output folder
 	objdir(utility.s_paths.release .. "/engine/")  -- bin's
 
-	targetdir(utility.s_paths.build) -- exe path
-	targetname( engine.name .. "_x64" ) -- exe name
+	targetdir(utility.s_paths.release .. "/engine/") -- lib path
+	targetname( engine.name ) -- lib name
 
 	-- libs we need to link
 	links( "opengl32.lib" ) -- opengl32
@@ -104,8 +105,8 @@ local link_with = {
 	-- compiled exe and obj output folder
 	objdir(utility.s_paths.release .. "/engine/")  -- bin's
 
-	targetdir(utility.s_paths.build) -- exe path
-	targetname( engine.name .. "_x64" ) -- exe name
+	targetdir(utility.s_paths.release .. "/engine/") -- lib path
+	targetname( engine.name .. "_d" ) -- lib name
 
 	-- libs we need to link
 	links( "opengl32.lib" ) -- opengl32
@@ -135,8 +136,8 @@ local link_with = {
 	-- compiled exe and obj output folder
 	objdir(utility.s_paths.debug  .. "/engine/")  -- bin's
 
-	targetdir(utility.s_paths.build) -- exe path
-	targetname( engine.name .. "_dx64") -- exe name 
+	targetdir(utility.s_paths.debug  .. "/engine/") -- lib path
+	targetname( engine.name ) -- lib name 
 
 	debugdir(utility.paths.build) 
 
@@ -164,10 +165,10 @@ local link_with = {
 	buildoptions({"/utf-8"}) -- for fmt library
 
 	-- compiled exe and obj output folder
-	objdir(utility.s_paths.debug  .. "/engine/")  -- bin's
+	objdir(utility.s_paths.debug .. "/engine/")  -- bin's
 
-	targetdir(utility.s_paths.build) -- exe path
-	targetname( engine.name .. "_dx64") -- exe name 
+	targetdir(utility.s_paths.debug  .. "/engine/") -- lib path
+	targetname( engine.name .. "_d" ) -- lib name 
 
 	debugdir(utility.paths.build) 
 
@@ -179,7 +180,7 @@ local link_with = {
 	links( link_with.core_dll_debug )
 
 	-- few macros for debug
-	defines ({ "DEBUG" , "GLEW_STATIC" , "DLL_IMPORT"}) -- for glew static linking
+	defines ({ "DEBUG" , "GLEW_STATIC" , "DLL_IMPORT" }) -- for glew static linking
 
 	symbols("On")
 	optimize("Off")

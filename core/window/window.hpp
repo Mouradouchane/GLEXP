@@ -12,8 +12,12 @@
 	#define WIN32_LEAN_AND_MEAN
 	// windows header files
 	#include <SDKDDKVer.h>
-#include <windows.h>
+	#include <windows.h>
 #endif
+
+#define  GLFW_INCLUDE_NONE
+#include "libs/glfw/glfw3.h"
+#include "libs/glew/glew.h"
 
 #include "libs/glfw/glfw3.h"
 

@@ -4,13 +4,11 @@
 #define MAIN_ENTRY_CPP
 
 #include "core/macros.hpp"
-#include "core/window/window.hpp"
 
 #ifdef WINDOWS
     #include "game/icon/resource.h"
 #endif
 
-#include "engine/engine.hpp"
 #include "game/game.hpp"
 
 #ifdef WINDOWS

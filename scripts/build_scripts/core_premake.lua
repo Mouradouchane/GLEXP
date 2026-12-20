@@ -19,7 +19,7 @@ local core = {
 	},
 	
 	dll = {
-		filename     = "core_d.dll",
+		filename     = "core.dll",
 		lib_filename = "core_d.lib",
 		release_path = utility.s_paths.release .. "/core/",
 		debug_path   = utility.s_paths.debug .. "/core/",

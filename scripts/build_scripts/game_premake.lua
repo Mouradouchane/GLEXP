@@ -22,10 +22,10 @@ local link_with = {
 	core_dll_debug     = utility.s_paths.build   .. "/core_d.lib" ,
 	core_dll_release   = utility.s_paths.build   .. "/core_d.lib" ,
 	-- engine
-	engine_debug       = utility.s_paths.debug   .. "/engine/core.lib" ,
-    engine_release     = utility.s_paths.release .. "/engine/core.lib",
-	engine_dll_debug   = utility.s_paths.build   .. "/engine_d.lib" ,
-	engine_dll_release = utility.s_paths.build   .. "/engine_d.lib" ,
+	engine_debug       = utility.s_paths.debug   .. "/engine/engine.lib" ,
+    engine_release     = utility.s_paths.release .. "/engine/engine.lib",
+	engine_dll_debug   = utility.s_paths.debug   .. "/engine/engine_d.lib" ,
+	engine_dll_release = utility.s_paths.release .. "/engine/engine_d.lib" ,
 }
 
 -- function run( )
@@ -85,7 +85,7 @@ local link_with = {
 	objdir(utility.s_paths.release .. "/game/")  -- bin's
 
 	targetdir(utility.s_paths.build) -- exe path
-	targetname( game.name .. "_x64" ) -- exe name
+	targetname( game.name ) -- exe name
 
 	-- libs we need to link
 	links( link_with.core_release )
@@ -118,7 +118,7 @@ local link_with = {
 	objdir(utility.s_paths.release .. "/game/")  -- bin's
 
 	targetdir(utility.s_paths.build) -- exe path
-	targetname( game.name .. "_x64" ) -- exe name
+	targetname( game.name .. "" ) -- exe name
 
 	-- libs we need to link
 	-- links( "opengl32.lib" ) -- opengl32
@@ -150,7 +150,7 @@ local link_with = {
 	objdir(utility.s_paths.debug  .. "/game/")  -- bin's
 
 	targetdir(utility.s_paths.build) -- exe path
-	targetname( game.name .. "_dx64") -- exe name 
+	targetname( game.name .. "_d") -- exe name 
 
 	debugdir(utility.paths.build) 
 
@@ -182,7 +182,7 @@ local link_with = {
 	objdir(utility.s_paths.debug  .. "/game/")  -- bin's
 
 	targetdir(utility.s_paths.build) -- exe path
-	targetname( game.name .. "_dx64") -- exe name 
+	targetname( game.name .. "_d") -- exe name 
 
 	debugdir(utility.paths.build) 
 
