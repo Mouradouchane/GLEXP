@@ -36,25 +36,33 @@ static engine_response init_glew();
 DLL_API engine_response engine::init(engine_config const& config_) NOEXP {
 	
 	if (! engine::is_init) {
+		core::logger::init("engine", core::logger::verbosity_level::debug);
+
 		// set config's
 		engine::config = config_;
 		
+		// init glfw
+		if ( !glfwInit() ) return engine_response::failed;
+
 		// config glfw for opengl 3.3
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-		// init glfw
-		if ( !glfwInit() ) return engine_response::failed;
-
+				
 		// create window
-		engine::window = core::window(
+		new (&engine::window) core::window(
 			config_.window_title,
 			window_size{ .width = config_.width , .height = config_.height },
-			window_position{0,0},
+			window_position{32,32},
 			config_.window_mode,
 			config_.window_resize
 		);
+
+		// get context for window 
+		GLFWwindow* window_ = engine::window.get_internal_object().window;
+
+		if(window_) glfwMakeContextCurrent(window_);
+		else return engine_response::failed;
 
 		// init glew
 		if(init_glew() != engine_response::success) return engine_response::failed;
@@ -81,6 +89,8 @@ DLL_API engine_status engine::run() NOEXP {
 	
 	window_internal_object winobj = engine::window.get_internal_object();
 	GLFWwindow* window_ = winobj.window;
+
+	if(window_) engine::running = true;
 
 	/*
 		ENGINE MAIN LOOP
@@ -117,7 +127,9 @@ DLL_API engine_response engine::shutdown() NOEXP {
 */
 
 static engine_response init_glew() {
-	if (GLEW_OK != glewInit()) return engine_response::failed;
+
+	GLenum ginit = glewInit();
+	if (GLEW_OK != ginit) return engine_response::failed;
 	else {
 		glClearColor(0, 0, 0, 1.0f); 
 		return engine_response::success; 

@@ -20,9 +20,15 @@
 
 core::window::window(STRING const& name, window_size size, window_position position) NOEXP {
 
+#ifdef DEBUG
+	this->_name_ = string(name + ":DEBUG BUILD");
+#else
+	this->_name_ = name;
+#endif
+
 	this->_glfw_window_object_ = glfwCreateWindow(
 		size.width, size.height,
-		name.c_str(), nullptr, nullptr
+		_name_.c_str(), nullptr, nullptr
 	);
 
 #ifdef DEBUG
@@ -30,25 +36,26 @@ core::window::window(STRING const& name, window_size size, window_position posit
 		CORE_FATAL_F(FAILED_TO_CREATE_WINDOW, this->_name_);
 		return;
 	}
-	
-	this->_name_ = name + "- DEBUG BUILD";
-#else
-	this->_name_ = name;
 #endif
 
 	this->set_position(position);
 	this->set_size(size);
 
-	glfwMakeContextCurrent(_glfw_window_object_);
 }
 
 core::window::window(
 	STRING const& name, window_size size, window_position position, window_mode mode, window_resize resize
 ) NOEXP {
+	
+#ifdef DEBUG
+	this->_name_ = string(name + ":DEBUG BUILD");
+#else
+	this->_name_ = name;
+#endif
 
 	this->_glfw_window_object_ = glfwCreateWindow(
 		size.width, size.height,
-		name.c_str(), nullptr, nullptr
+		_name_.c_str(), nullptr, nullptr
 	);
 
 #ifdef DEBUG
@@ -56,10 +63,6 @@ core::window::window(
 		CORE_FATAL_F(FAILED_TO_CREATE_WINDOW, this->_name_);
 		return;
 	}
-
-	this->_name_ = name + "- DEBUG BUILD";
-#else
-	this->_name_ = name;
 #endif
 
 	this->_resize_ = resize;
@@ -69,7 +72,6 @@ core::window::window(
 
 	this->handle_window_mode(mode , this->_fps_);
 
-	glfwMakeContextCurrent(_glfw_window_object_);
 }
 
 
@@ -106,11 +108,11 @@ STRING core::window::get_name() NOEXP {
 }
 
 window_internal_object core::window::get_internal_object() NOEXP {
-	return window_internal_object{ this->_glfw_window_object_ };
+	return window_internal_object{ .window = this->_glfw_window_object_ };
 }
 
 window_internal_object core::window::get_internal_object() const NOEXP {
-	return window_internal_object{ this->_glfw_window_object_ };
+	return window_internal_object{ .window = this->_glfw_window_object_ };
 }
 
 void core::window::set_name(STRING const& new_name) NOEXP {

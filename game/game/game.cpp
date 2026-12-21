@@ -14,7 +14,7 @@ game_response game::init() NOEXP {
 		.width  = 800,
 		.height = 600,
 		.window_mode  = window_mode::window,
-		.window_title = "game - ",
+		.window_title = "game",
 	};
 
 	if(engine::init(cfg) != engine_response::success) return game_response::failed;

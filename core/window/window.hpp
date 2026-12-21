@@ -80,55 +80,61 @@ namespace core {
 */
 	
 DLL_API_CLASS window {
-	private :
-		// window variables
-		GLFWwindow* _glfw_window_object_ = nullptr;
+private :
+	// window variables
+	GLFWwindow* _glfw_window_object_ = nullptr;
 
-		string _name_ = "";
+	string _name_ = "";
 
-		window_position _position_ { 
-			.x = DEFAULT_WINDOW_X,
-			.y = DEFAULT_WINDOW_Y
-		};
+	window_position _position_ { 
+		.x = DEFAULT_WINDOW_X,
+		.y = DEFAULT_WINDOW_Y
+	};
 
-		window_size _size_ {
-			.width  = DEFAULT_WINDOW_WIDTH,
-			.height = DEFAULT_WINDOW_HEIGHT
-		};
+	window_size _size_ {
+		.width  = DEFAULT_WINDOW_WIDTH,
+		.height = DEFAULT_WINDOW_HEIGHT
+	};
 
-		window_mode   _mode_   = window_mode::window;
-		window_resize _resize_ = window_resize::resizeable;
+	window_mode   _mode_   = window_mode::window;
+	window_resize _resize_ = window_resize::resizeable;
 
-		u32 _fps_ = DEFAULT_FRAME_RATE;
+	u32 _fps_ = DEFAULT_FRAME_RATE;
 
-	public:
-		// constructor
-		window() NOEXP = default;
-		window(string const& name, window_size size, window_position position) NOEXP;
-		window(string const& name, window_size size, window_position position, window_mode mode, window_resize resize) NOEXP;
-			
-		// destructor
-		~window() NOEXP;
+public:
+	// constructor's
+	window() NOEXP = default;
+	window(core::window const& other) NOEXP = default;
+	window(core::window &&     other) NOEXP = default;
 
-		// public functions
-		window_position  get_position() NOEXP;
-		window_size      get_size()     NOEXP;
-		window_mode		 get_mode()     NOEXP;
-		window_resize    get_resize()   NOEXP;
- 		string           get_name()     NOEXP;
+	window(string const& name, window_size size, window_position position) NOEXP;
+	window(string const& name, window_size size, window_position position, window_mode mode, window_resize resize) NOEXP;
+	
+	// destructor
+	~window() NOEXP;
 
-		window_internal_object get_internal_object() NOEXP;
-		window_internal_object get_internal_object() const NOEXP;
+	// operator's
+	core::window& operator=(core::window const& other) NOEXP = default;
+	core::window& operator=(core::window &&     other) NOEXP = default;
+	
+	// function's
+	window_position  get_position() NOEXP;
+	window_size      get_size()     NOEXP;
+	window_mode		 get_mode()     NOEXP;
+	window_resize    get_resize()   NOEXP;
+ 	string           get_name()     NOEXP;
 
-		void set_name(string const& new_name) NOEXP;
-		void set_size(window_size new_size)   NOEXP;
-		void set_position(window_position new_poisiton) NOEXP;
-		void set_frame_rate(u32 new_frame_rate) NOEXP;
-		void set_mode(window_mode new_mode) NOEXP;
+	window_internal_object get_internal_object() NOEXP;
+	window_internal_object get_internal_object() const NOEXP;
 
+	void set_name(string const& new_name) NOEXP;
+	void set_size(window_size new_size)   NOEXP;
+	void set_position(window_position new_poisiton) NOEXP;
+	void set_frame_rate(u32 new_frame_rate) NOEXP;
+	void set_mode(window_mode new_mode) NOEXP;
 
-	private: // few private helper functions
-		INLINE void handle_window_mode(window_mode new_mode , u32 new_fps) NOEXP;
+private: // few private helper functions
+	INLINE void handle_window_mode(window_mode new_mode , u32 new_fps) NOEXP;
 
 }; // class window end
 
