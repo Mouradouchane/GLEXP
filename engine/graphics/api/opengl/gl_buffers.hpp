@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <initializer_list>
 
-#include "engine/graphics/opengl/glerror_debug.hpp"
+#include "engine/graphics/api/opengl/glerror_debug.hpp"
 #include "libs/glew/glew.h"
 
 struct vbo_data_layout {

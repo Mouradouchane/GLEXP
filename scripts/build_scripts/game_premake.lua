@@ -68,6 +68,17 @@ local link_with = {
 		   "../../game/**"
 		} 
 	)
+	
+	-- include dirs
+	includedirs ( 
+		{ 
+			utility.s_paths.root,
+			utility.s_paths.libs,
+			utility.s_paths.libs .. "/imgui",
+			utility.s_paths.libs .. "/imgui/backends",
+
+		} 
+	)
 
 	-- engine exe icon
 	filter ( "system:windows" )

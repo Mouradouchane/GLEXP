@@ -50,15 +50,28 @@ local link_with = {
 	includedirs ( 
 		{ 
 			utility.s_paths.root,
-			utility.s_paths.libs .. "boxer",
-			utility.s_paths.libs
+			utility.s_paths.libs,
+			utility.s_paths.libs .. "/imgui",
+			utility.s_paths.libs .. "/imgui/backends",
+
 		} 
 	)
 
 	-- project source folders
 	files( 
 		{
-		   "../../engine/**"
+			-- engine files
+			"../../engine/**",
+		   
+			-- ImGui files
+			utility.s_paths.libs .. "/imgui/imgui.cpp",
+			utility.s_paths.libs .. "/imgui/imgui_demo.cpp",
+			utility.s_paths.libs .. "/imgui/imgui_draw.cpp",
+			utility.s_paths.libs .. "/imgui/imgui_tables.cpp",
+			utility.s_paths.libs .. "/imgui/imgui_widgets.cpp",
+			-- ImGui opengl3 + glfw
+			utility.s_paths.libs .. "/imgui/backends/imgui_impl_glfw.cpp",
+			utility.s_paths.libs .. "/imgui/backends/imgui_impl_opengl3.cpp"
 		} 
 	)
 

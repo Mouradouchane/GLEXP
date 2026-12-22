@@ -70,8 +70,8 @@ local link_with = {
 	includedirs(
 		{ 
 			utility.s_paths.root,
-			utility.s_paths.libs .. "boxer",
-			utility.s_paths.libs
+			utility.s_paths.libs,
+			utility.s_paths.libs .. "/boxer"
 		}
 	)
 

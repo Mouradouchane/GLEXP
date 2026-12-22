@@ -8,27 +8,14 @@
 #include "core/window/window.hpp"
 #include "core/strings/string.hpp"
 
+#include "engine_enums.hpp"
+
 /*
 	few macros for errors and warnings for engine
 */
 #define ENGINE_INIT_FAILED   "engine failed to init because of {} ."
 #define ENGINE_RUNTIME_CRASH "engine run-time crash because of {} ."
 #define ENGINE_ALREADY_INIT  "engine is already initilized and ready to use !"
-
-enum class engine_response : u8 {
-	failed  = 0,
-	success = 1,
-	already_init,
-};
-
-// engine run-time status
-enum class engine_status : u8 {
-	stoped = 0,
-	paused = 1,
-	loading,
-	working,
-	waiting,
-};
 
 struct engine_config;
 
