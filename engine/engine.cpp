@@ -87,6 +87,15 @@ engine_response engine::init(string const& config_file_path) NOEXP {
 	return engine_response::failed;
 }
 
+void glfw_keys_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
+{
+	if (action == GLFW_PRESS) {
+		switch(key) {
+			case GLFW_KEY_F1 : { gui::config.enable_debug_info = !gui::config.enable_debug_info; } break;
+		}
+	}
+}
+
 DLL_API engine_status engine::run() NOEXP {
 	// todo: add time api in core library
 	std::chrono::milliseconds sleep_time(15 MS);
@@ -98,6 +107,10 @@ DLL_API engine_status engine::run() NOEXP {
 
 	if(engine::config.enable_vsync) glfwSwapInterval(1); 
 
+	// todo: move this to right place
+	// setup glfw key press function
+	glfwSetKeyCallback(window_, glfw_keys_callback);
+
 	// imgui demos vars
 	bool show_demo_window = true;
     bool show_another_window = false;
@@ -107,52 +120,31 @@ DLL_API engine_status engine::run() NOEXP {
 	/*
 		ENGINE MAIN LOOP
 	*/
-	while (engine::running) {
+	while (engine::running) { 
 		// process events
 		glfwPollEvents();
 		
 		// clean framebuffer
 		glClear(GL_COLOR_BUFFER_BIT);
 		
-		gui::new_frame();
+		gui::frame_begin();
 
-		// show a demo test
-		ImGui::ShowDemoWindow(&show_demo_window);
-		
-		// show a gui test 
-		{
-            static float f = 0.0f;
-            static int counter = 0;
+		if(gui::config.enable_debug_info){
+			gui::fixed_text("F2:frame-details\nF3:preformance\nF4:logs",18,4,4);
+		}
+		else {
+			gui::fixed_text("F1:help",18,4,4);
+		}
 
-            ImGui::Begin("Hello, world!");                          // Create a window called "Hello, world!" and append into it.
-
-            ImGui::Text("This is some useful text.");               // Display some text (you can use format strings too)
-            ImGui::Checkbox("Demo Window", &show_demo_window);      // Edit bools storing our window open/close state
-            ImGui::Checkbox("Another Window", &show_another_window);
-
-            ImGui::SliderFloat("float", &f, 0.0f, 1.0f);            // Edit 1 float using a slider from 0.0f to 1.0f
-            ImGui::ColorEdit3("clear color", (float*)&clear_color); // Edit 3 floats representing a color
-
-            if (ImGui::Button("Button"))                            // Buttons return true when clicked (most widgets return true when edited/activated)
-				counter++;
-            ImGui::SameLine();
-            ImGui::Text("counter = %d", counter);
-
-            ImGui::Text("FPS: %.3f ms/frame (%.1f FPS)", 1000.0f / u16(engine::config.target_fps),  float(engine::config.target_fps));
-            ImGui::End();
-        }
-		
-        // 3. Show another simple window.
-        if (show_another_window)
-        {
+        //another simple for testing
+        if (show_another_window) {
             ImGui::Begin("Another Window", &show_another_window);   // Pass a pointer to our bool variable (the window will have a closing button that will clear the bool when clicked)
             ImGui::Text("Hello from another window!");
-            if (ImGui::Button("Close Me"))
-                show_another_window = false;
+            if (ImGui::Button("Close Me")) show_another_window = false;
             ImGui::End();
         }
 
-		gui::render();
+		gui::frame_end( true );
 
 		glfwSwapBuffers(window_);
 

@@ -37,10 +37,10 @@ core::window::window(STRING const& name, window_size size, window_position posit
 		return;
 	}
 #endif
-
+	this->_fps_ = 60;
 	this->set_position(position);
 	this->set_size(size);
-
+	this->handle_window_mode(window_mode::window,this->_fps_);
 }
 
 core::window::window(
@@ -71,7 +71,6 @@ core::window::window(
 	this->set_size(size);
 
 	this->handle_window_mode(mode , this->_fps_);
-
 }
 
 
@@ -206,6 +205,9 @@ INLINE void core::window::handle_window_mode(window_mode new_mode, u32 new_fps) 
 
 			// note: if there is any bug in windowed mode change from _fps_ to mode->refreshRate
 			glfwWindowHint(GLFW_REFRESH_RATE, this->_fps_);
+			
+			// force maximized
+			glfwMaximizeWindow(this->_glfw_window_object_);
 
 			glfwSetWindowMonitor(
 				this->_glfw_window_object_, monitor,
@@ -213,10 +215,11 @@ INLINE void core::window::handle_window_mode(window_mode new_mode, u32 new_fps) 
 				this->_size_.width, this->_size_.height,
 				this->_fps_
 			);
-
+				
 		} break;
 
 		case window_mode::window: {
+			glfwMaximizeWindow(this->_glfw_window_object_);
 
 			glfwSetWindowMonitor(
 				this->_glfw_window_object_, nullptr,
