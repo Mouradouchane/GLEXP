@@ -87,8 +87,8 @@ engine_response engine::init(string const& config_file_path) NOEXP {
 	return engine_response::failed;
 }
 
-void glfw_keys_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
-{
+void glfw_keys_callback(GLFWwindow* window, int key, int scancode, int action, int mods) NOEXP {
+
 	if (action == GLFW_PRESS) {
 		switch(key) {
 			case GLFW_KEY_F1 : { gui::config.enable_debug_info = !gui::config.enable_debug_info; } break;
@@ -130,7 +130,7 @@ DLL_API engine_status engine::run() NOEXP {
 		gui::frame_begin();
 
 		if(gui::config.enable_debug_info){
-			gui::fixed_text("F2:frame-details\nF3:preformance\nF4:logs",18,4,4);
+			gui::fixed_text("F2:preformance\nF4:logs\nF9:window-mode:F10:windowed-mode\nF11:full-screen",18,4,4);
 		}
 		else {
 			gui::fixed_text("F1:help",18,4,4);

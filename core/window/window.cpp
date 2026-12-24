@@ -26,18 +26,21 @@ core::window::window(STRING const& name, window_size size, window_position posit
 	this->_name_ = name;
 #endif
 
-	this->_glfw_window_object_ = glfwCreateWindow(
+	this->_fps_ = 60 FPS;
+	this->init_window_flags();
+
+	this->_window_object_ = glfwCreateWindow(
 		size.width, size.height,
 		_name_.c_str(), nullptr, nullptr
 	);
 
 #ifdef DEBUG
-	if (this->_glfw_window_object_ == nullptr) {
+	if (this->_window_object_ == nullptr) {
 		CORE_FATAL_F(FAILED_TO_CREATE_WINDOW, this->_name_);
 		return;
 	}
 #endif
-	this->_fps_ = 60;
+
 	this->set_position(position);
 	this->set_size(size);
 	this->handle_window_mode(window_mode::window,this->_fps_);
@@ -53,13 +56,16 @@ core::window::window(
 	this->_name_ = name;
 #endif
 
-	this->_glfw_window_object_ = glfwCreateWindow(
+	this->_fps_ = 60 FPS;
+	this->init_window_flags();
+
+	this->_window_object_ = glfwCreateWindow(
 		size.width, size.height,
 		_name_.c_str(), nullptr, nullptr
 	);
 
 #ifdef DEBUG
-	if (this->_glfw_window_object_ == nullptr) {
+	if (this->_window_object_ == nullptr) {
 		CORE_FATAL_F(FAILED_TO_CREATE_WINDOW, this->_name_);
 		return;
 	}
@@ -69,7 +75,6 @@ core::window::window(
 
 	this->set_position(position);
 	this->set_size(size);
-
 	this->handle_window_mode(mode , this->_fps_);
 }
 
@@ -79,7 +84,7 @@ core::window::window(
 */
 core::window::~window() NOEXP {
 
-	if(_glfw_window_object_) glfwDestroyWindow(_glfw_window_object_);
+	if(_window_object_) glfwDestroyWindow(_window_object_);
 }
 
 
@@ -107,17 +112,17 @@ STRING core::window::get_name() NOEXP {
 }
 
 window_internal_object core::window::get_internal_object() NOEXP {
-	return window_internal_object{ .window = this->_glfw_window_object_ };
+	return window_internal_object{ .window = this->_window_object_ };
 }
 
 window_internal_object core::window::get_internal_object() const NOEXP {
-	return window_internal_object{ .window = this->_glfw_window_object_ };
+	return window_internal_object{ .window = this->_window_object_ };
 }
 
 void core::window::set_name(STRING const& new_name) NOEXP {
 
 #ifdef DEBUG
-	if (this->_glfw_window_object_ == nullptr) {
+	if (this->_window_object_ == nullptr) {
 		CORE_WARN_D(INVALID_WINDOW_OBJECT, this->_name_);
 		return;
 	}
@@ -127,13 +132,13 @@ void core::window::set_name(STRING const& new_name) NOEXP {
 	this->_name_ = new_name;
 #endif
 
-	glfwSetWindowTitle(this->_glfw_window_object_, this->_name_.c_str());
+	glfwSetWindowTitle(this->_window_object_, this->_name_.c_str());
 }
 
 void core::window::set_size(window_size new_size) NOEXP {
 
 #ifdef DEBUG
-	if (this->_glfw_window_object_ == nullptr) {
+	if (this->_window_object_ == nullptr) {
 		CORE_WARN_D(INVALID_WINDOW_OBJECT , this->_name_);
 		return;
 	}
@@ -141,13 +146,13 @@ void core::window::set_size(window_size new_size) NOEXP {
 
 	this->_size_ = new_size;
 
-	glfwSetWindowSize(this->_glfw_window_object_, this->_size_.width, this->_size_.height);
+	glfwSetWindowSize(this->_window_object_, this->_size_.width, this->_size_.height);
 }
 
 void core::window::set_position(window_position new_poisiton) NOEXP {
 
 #ifdef DEBUG
-	if (this->_glfw_window_object_ == nullptr) {
+	if (this->_window_object_ == nullptr) {
 		CORE_WARN_D(INVALID_WINDOW_OBJECT, this->_name_);
 		return;
 	}
@@ -155,7 +160,7 @@ void core::window::set_position(window_position new_poisiton) NOEXP {
 
 	this->_position_ = new_poisiton;
 
-	glfwSetWindowPos(this->_glfw_window_object_, this->_position_.x, this->_position_.y);
+	glfwSetWindowPos(this->_window_object_, this->_position_.x, this->_position_.y);
 }
 
 void core::window::set_frame_rate(u32 new_frame_rate) NOEXP {
@@ -168,70 +173,90 @@ void core::window::set_mode(window_mode new_mode) NOEXP {
 	this->handle_window_mode(new_mode, this->_fps_);
 }
 
-// private helper functions
-INLINE void core::window::handle_window_mode(window_mode new_mode, u32 new_fps) NOEXP {
-	
-	// todo: debug this 
-	// DEBUG_BREAK;
+/*
+	private helper functions
+*/
 
-	this->_mode_ = new_mode;
-	this->_fps_  = new_fps;
-
+INLINE void core::window::init_window_flags() NOEXP {
 	// get the primary-monitor
 	GLFWmonitor*    monitor = glfwGetPrimaryMonitor();
 	const GLFWvidmode* mode = glfwGetVideoMode(monitor);
 	
-	// switch to screen mode
-	switch (this->_mode_) {
+	// note: set hints before window creation, OR use glfwSetWindowMonitor matching current desktop settings
+	glfwWindowHint(GLFW_RED_BITS,   mode->redBits);
+	glfwWindowHint(GLFW_GREEN_BITS, mode->greenBits);
+	glfwWindowHint(GLFW_BLUE_BITS,  mode->blueBits);
 
-		case window_mode::full_screen: {
+	// note: if there is any bug in windowed mode change from _fps_ to mode->refreshRate
+	glfwWindowHint(GLFW_REFRESH_RATE, this->_fps_);
+	
+	// force no resize
+	glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+}
 
-			glfwSetWindowMonitor(
-				this->_glfw_window_object_, monitor,
-				0, 0,
-				this->_size_.width, this->_size_.height, this->_fps_
-			);
+// note: call this before window creation
+INLINE void core::window::handle_window_mode(window_mode new_mode, u32 new_fps) NOEXP {	
+	// DEBUG_BREAK;
+	if (_window_object_) {
+		this->_mode_ = new_mode;
+		this->_fps_  = new_fps;
 
-		} break;
+		// get the primary-monitor
+		GLFWmonitor*    monitor = glfwGetPrimaryMonitor();
+		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+	
+		// switch to screen mode
+		switch (this->_mode_) {
+			// todo:
+			case window_mode::full_screen: {
+				glfwSetWindowMonitor(
+					this->_window_object_, monitor,
+					0, 0,
+					this->_size_.width, this->_size_.height, this->_fps_
+				);
 
-		case window_mode::windowed: {
+			} break;
 
-			const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+			case window_mode::windowed: {
+				glfwSetWindowMonitor(
+					this->_window_object_, nullptr,
+					0, 0,
+					this->_size_.width, this->_size_.height,
+					this->_fps_
+				);
 
-			// note: set hints before window creation, OR use glfwSetWindowMonitor matching current desktop settings
-			glfwWindowHint(GLFW_RED_BITS,   mode->redBits);
-			glfwWindowHint(GLFW_GREEN_BITS, mode->greenBits);
-			glfwWindowHint(GLFW_BLUE_BITS,  mode->blueBits);
+				// force maximized
+				glfwMaximizeWindow(this->_window_object_);
+		
+			} break;
 
-			// note: if there is any bug in windowed mode change from _fps_ to mode->refreshRate
-			glfwWindowHint(GLFW_REFRESH_RATE, this->_fps_);
-			
-			// force maximized
-			glfwMaximizeWindow(this->_glfw_window_object_);
+			case window_mode::window: {
 
-			glfwSetWindowMonitor(
-				this->_glfw_window_object_, monitor,
-				0, 0,
-				this->_size_.width, this->_size_.height,
-				this->_fps_
-			);
-				
-		} break;
+				glfwSetWindowMonitor(
+					this->_window_object_, nullptr,
+					this->_position_.x, this->_position_.y,
+					this->_size_.width, this->_size_.height,
+					this->_fps_
+				);
 
-		case window_mode::window: {
-			glfwMaximizeWindow(this->_glfw_window_object_);
+			} break;
 
-			glfwSetWindowMonitor(
-				this->_glfw_window_object_, nullptr,
-				this->_position_.x, this->_position_.y,
-				this->_size_.width, this->_size_.height,
-				this->_fps_
-			);
+			case window_mode::maximized: {
 
-		} break;
+				glfwSetWindowMonitor(
+					this->_window_object_, nullptr,
+					this->_position_.x, this->_position_.y,
+					this->_size_.width, this->_size_.height,
+					this->_fps_
+				);
+
+				// force maximized window
+				glfwMaximizeWindow(this->_window_object_);
+
+			} break;
+		};
 
 	}
-
 }
 
 #endif

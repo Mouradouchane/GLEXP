@@ -74,7 +74,10 @@ local link_with = {
 			utility.s_paths.libs .. "/imgui/backends/imgui_impl_opengl3.cpp"
 		} 
 	)
-
+	
+	vpaths {
+	   ["imgui"] = { utility.s_paths.libs .. "/imgui/**" }
+	}
 
 	--------------------------------------------
 	-- engine project --> release config

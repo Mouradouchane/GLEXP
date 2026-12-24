@@ -54,8 +54,9 @@ struct window_internal_object {
 
 enum class window_mode : u8 {
 	window      = 0,
-	windowed    = 1,
-	full_screen = 2
+	maximized   = 1,
+	windowed    = 2,
+	full_screen = 3
 };
 
 enum class window_resize : u8 {
@@ -82,7 +83,7 @@ namespace core {
 DLL_API_CLASS window {
 private :
 	// window variables
-	GLFWwindow* _glfw_window_object_ = nullptr;
+	GLFWwindow* _window_object_ = nullptr;
 
 	string _name_ = "";
 
@@ -135,6 +136,7 @@ public:
 
 private: // few private helper functions
 	INLINE void handle_window_mode(window_mode new_mode , u32 new_fps) NOEXP;
+	INLINE void init_window_flags() NOEXP;
 
 }; // class window end
 
