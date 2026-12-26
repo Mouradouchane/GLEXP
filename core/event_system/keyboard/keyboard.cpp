@@ -1,10 +1,9 @@
-#if 0
+#if 1
 #pragma once 
 
 #ifndef CORE_KEYBOARD_EVENTS_CPP 
 #define CORE_KEYBOARD_EVENTS_CPP
 
-#include "core/macros.hpp"
 #include "core/assert.hpp"
 
 #include "keyboard.hpp"
@@ -20,8 +19,8 @@
 
 core::keyboard::keyboard(
 	core::window const& target_window,
-	STRING name,
-	core::dynamic_allocator const& allocator,
+	string name,
+	core::allocator const& allocator,
 	u32 size,
 	u32 resize_value
 ) NOEXP {
@@ -29,8 +28,8 @@ core::keyboard::keyboard(
 	this->window  = target_window.get_internal_object();
 
 	this->manager = core::event_manager(
-		core::event_manager_category {
-			.category = core::event_manager_category::keyboard_events, 
+		event_manager_category {
+			.category = event_manager_category::keyboard_events, 
 			.name = name,
 			.size = size,
 			.resize = resize_value, 

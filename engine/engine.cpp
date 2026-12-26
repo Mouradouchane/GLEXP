@@ -87,15 +87,6 @@ engine_response engine::init(string const& config_file_path) NOEXP {
 	return engine_response::failed;
 }
 
-void glfw_keys_callback(GLFWwindow* window, int key, int scancode, int action, int mods) NOEXP {
-
-	if (action == GLFW_PRESS) {
-		switch(key) {
-			case GLFW_KEY_F1 : { gui::config.enable_debug_info = !gui::config.enable_debug_info; } break;
-		}
-	}
-}
-
 DLL_API engine_status engine::run() NOEXP {
 	// todo: add time api in core library
 	std::chrono::milliseconds sleep_time(15 MS);
