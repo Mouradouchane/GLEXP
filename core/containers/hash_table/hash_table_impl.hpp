@@ -1,9 +1,9 @@
 #pragma once
 
-#ifndef HASH_MAP_CPP
-#define HASH_MAP_CPP
+#ifndef CORE_HASH_TABLE_IMPL_HPP
+#define CORE_HASH_TABLE_IMPL_HPP
 
-#include "core/assert.hpp"
+#include "core/logger/logger.hpp"
 #include "hash_map.hpp"
 
 /*

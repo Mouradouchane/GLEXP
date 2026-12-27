@@ -10,9 +10,7 @@
 #include "core/memory/dynamic_allocator/dynamic_allocator.hpp"
 #include "core/window/window.hpp"
 
-#include "core/event_system/event_object.hpp"
-#include "core/event_system/dispatcher/dispatcher.hpp"
-#include "core/event_system/mananger/manager.hpp"
+#include "core/events_system/events_mananger/manager.hpp"
 
 namespace core {
 
@@ -29,7 +27,7 @@ struct keys_data {
 };
 
 // key events types
-struct key_up		    : event_t<key_data>  { };
+typedef event_t<key_data> keyboard_event;
 struct key_down			: event_t<key_data>  { };
 struct special_key_up	: event_t<key_data>  { };
 struct special_key_down : event_t<key_data>  { };
@@ -58,7 +56,7 @@ public:
 	// constructor
 	keyboard(
 		core::window const& target_window, 
-		string name, 
+		string event_mananger_name, 
 		core::allocator const& allocator,
 		u32 size = 32, 
 		u32 resize_value = 32

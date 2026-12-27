@@ -10,9 +10,9 @@ enum class event_category : u16 {
 
 	mouse,
 	keyboard,
-	controller,
+	game_pad,
+	joystick,
 
-	window,
 	gui,
 	graphics,
 	physics,
@@ -20,7 +20,7 @@ enum class event_category : u16 {
 	network,
 
 	file,
-	global_allocator,
+	memory,
 
 }; // enum event-category end
 
@@ -33,8 +33,9 @@ struct event_info {
 	main event object
 */
 template<typename type> struct event_t {
-	core::event_info info;
-	const type       data;
+	u16  category;
+	u16  type;
+	type data;
 };
 
 #endif

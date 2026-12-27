@@ -11,26 +11,26 @@
 	static auto _event_dispatcher_hpp_logger_ = nullptr;
 #endif
 
+// todo: move to hpp logs
 #define _LOGGER_ _event_dispatcher_hpp_logger_
 
 /*
-	 =========== dispatcher implementation ============
+	 dispatcher implementation
 */
-
-namespace core {
 
 // constructor 
 template<typename type> 
 dispatcher<type>::dispatcher(u32 count, u32 resize_value, core::allocator* allocator) {
 
-	new (&this->_listeners_) core::array<core::callback<type>>(count, resize_value, allocator);
+	new (&this->_listeners_) core::array< callback<type> >(count, resize_value, *allocator);
 
 	CORE_DEBUG_D("dispatcher constructed <{}>",typeid(type).name());
 }
 
 // destructor
 template<typename type> 
-dispatcher<type>::~dispatcher() {
+dispatcher<type>::~dispatcher() NOEXP {
+
 	CORE_DEBUG_D("dispatcher destructed <{}>", typeid(type).name());
 }
 
@@ -40,15 +40,20 @@ dispatcher<type>::~dispatcher() {
 
 template<typename type>
 u32 dispatcher<type>::subscribe(callback<type> const& callback_function) NOEXP {
-
-	return this->_listeners_.push(callback_function);
+	if (_push_ctr_ < _listeners_.capacity()) {
+		this->_listeners_[_push_ctr_] = callback_function;
+		_push_ctr_ += 1;
+		
+		return _push_ctr_;
+	}
+	else return _listeners_.capacity();
 }
 
 
 template<typename type> 
 bool dispatcher<type>::unsubscribe(u32 index) NOEXP {
 
-	if (index >= this->_listeners_.size()) {
+	if (index >= this->_listeners_.capacity()) {
 	#ifdef DEBUG
 		CORE_ERROR_F(CORE_DISPATCHER_INDEX_OUT_OF_RANGE , index, this->dispatcher_name);
 	#endif
@@ -95,6 +100,5 @@ void dispatcher<type>::clear() NOEXP {
 	CORE_DEBUG_D("all listeners in dispatcher {} is deleted !" , this->dispatcher_name);
 }
 
-} // namespace core end
 
 #endif

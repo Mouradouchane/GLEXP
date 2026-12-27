@@ -22,40 +22,37 @@
 /*
 	few macros for dispatcher errors/warnings 
 */
-#define CORE_DISPATCHER_INDEX_OUT_OF_RANGE "out of range index {} passed to dispatcher {} !"
-#define CORE_LISTENER_NOT_FOUND "listener {} is not found in dispatcher {} !"
-
-namespace core {
-
+#define EVENT_DISPATCHER_INDEX_OUT_OF_RANGE "out of range index {} passed to dispatcher {} !"
+#define EVENT_DISPATCHER_LISTENER_NOT_FOUND "listener {} is not found in dispatcher {} !"
 
 /*
 	callback function used to recive event data
 */
 template<typename type> using callback = std::function<void(type const& event_data)>;
 
+
 class b_dispatcher {
 	public:
-		virtual ~b_dispatcher() = default;
-		virtual bool unsubscribe(u32 index) = NEED_IMPL;
+		virtual ~b_dispatcher() NOEXP = default;
+		virtual bool unsubscribe(u32 index) NOEXP = NEED_IMPL;
 };
 
-template<typename type> 
-class dispatcher : public b_dispatcher {
-private:
-	core::array< core::callback<type> > _listeners_;
+template<typename type> class dispatcher : public b_dispatcher {
 
-	// todo: add support for name
-	DEBUG_ONLY string dispatcher_name = "unkown";
+private:
+	u32 _push_ctr_ = 0;
+	// array of listeners 
+	core::array< callback<type> > _listeners_;
 
 public:
 	// constructor
-	 dispatcher(u32 count, u32 resize_value , core::allocator* allocator);
+	 dispatcher(u32 listeners_count, u32 resize_value , core::allocator* allocator) NOEXP;
 	
 	 //destructor
-	~dispatcher() override;
+	~dispatcher() NOEXP override;
 
 	// functions
-	u32  subscribe(core::callback<type> const& callback_function) NOEXP;
+	u32  subscribe(callback<type> const& callback_function) NOEXP;
 	bool unsubscribe(u32 index) NOEXP override;
 
 	void trigger(u32 index, type const& data) NOEXP;
@@ -66,9 +63,5 @@ public:
 	// note/todo : maybe later --> queue(data); for multi-threading
 
 }; // dispatcher class end
-
-
-} // core namespace end
-
 
 #endif 

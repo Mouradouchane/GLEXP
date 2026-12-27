@@ -87,15 +87,15 @@ template<typename type> struct t_vec4 {
 };
 // ==========================
 
-// events 
+// id for event listener
 struct listener_id {
-	u32 index1;
-	u32 index2;
+	id32 index1;
+	id32 index2;
 };
 
 // keys
-typedef u32 h_key32;
-typedef u64 h_key64;
+typedef u32 key32;
+typedef u64 key64;
 
 
 // indexes 

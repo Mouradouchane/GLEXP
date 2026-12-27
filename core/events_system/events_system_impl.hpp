@@ -1,27 +1,37 @@
 #pragma once
 
-#ifndef CORE_EVENT_MANAGER_IMPL_HPP
-#define CORE_EVENT_MANAGER_IMPL_HPP
+#ifndef CORE_EVENT_SYSTEM_IMPL_HPP
+#define CORE_EVENT_SYSTEM_IMPL_HPP
 
 #include "core/assert.hpp"
 #include "core/logger/logger.hpp"
+
 #include "manager.hpp"
 
+#ifdef DEBUG
+	CORE_GET_LOGGER_VAR(_em_hpp_logger_, EVENT_SYSTEM_LOGGER);
+#else 
+	static auto _em_hpp_logger_ = nullptr;
+#endif
+
+// todo: move to hpp logs
+#define _LOGGER_  _em_hpp_logger_
+
 /*
-	event_manager implementation 
+	event_system implementation 
 */
 
 namespace core {
 
-event_manager::event_manager(event_manager_configs const& parameters) 
+event_system::event_system(event_manager_configs const& parameters) 
 	: _category_(parameters.category) , _name_(parameters.name) ,
 	_size_(parameters.size) , _resize_(parameters.resize) , _allocator_((core::dynamic_allocator*)&parameters.allocator)
 {
-	core::event_manager::_total_event_managers_ += 1;
-	CORE_DEBUG_D("new event_manager created .");
+	core::event_system::_total_event_managers_ += 1;
+	CORE_DEBUG_D("new event_system created .");
 }
 
-event_manager::~event_manager() {
+event_system::~event_system() {
 	
 	// destruct all dispatchers
 	for (auto& [id, dispatcher] : this->_dispatchers_map_ ) {
@@ -29,21 +39,21 @@ event_manager::~event_manager() {
 		this->_allocator_->deallocate((void*)dispatcher);
 	}
 	
-	if (core::event_manager::_total_event_managers_) {
-		core::event_manager::_total_event_managers_ -= 1;
+	if (core::event_system::_total_event_managers_) {
+		core::event_system::_total_event_managers_ -= 1;
 	}
 
-	CORE_DEBUG_D("event_manager destructed");
+	CORE_DEBUG_D("event_system destructed");
 }
 
 /*
-	event_manager functions
+	event_system functions
 */
 
 template<typename type>
-listener_id event_manager::start_listen(core::callback<type> const& callback_function) noexcept {
+listener_id event_system::start_listen(core::callback<type> const& callback_function) noexcept {
 	
-	u32 type_index = core::event_manager::get_type_id<type>();
+	u32 type_index = core::event_system::get_type_id<type>();
 	listener_id id = { type_index , 0u };
 	auto itr = this->_dispatchers_map_.find(id.index1);
 	core::dispatcher<type>* dptr;
@@ -69,7 +79,7 @@ listener_id event_manager::start_listen(core::callback<type> const& callback_fun
 }
 
 
-bool event_manager::stop_listen(listener_id id) noexcept {
+bool event_system::stop_listen(listener_id id) noexcept {
 	auto itr = this->_dispatchers_map_.find(id.index1);
 	DEBUG_BREAK;
 
@@ -89,8 +99,8 @@ bool event_manager::stop_listen(listener_id id) noexcept {
 }
 
 template<typename type> 
-void event_manager::trigger_all(type const& data) noexcept {
-	u32  type_index = core::event_manager::get_type_id<type>();
+void event_system::trigger_all(type const& data) noexcept {
+	u32  type_index = core::event_system::get_type_id<type>();
 	auto itr = this->_dispatchers_map_.find(type_index);
 	
 	DEBUG_BREAK;
@@ -106,8 +116,8 @@ void event_manager::trigger_all(type const& data) noexcept {
 
 
 template<typename type>
-void event_manager::trigger(listener_id id, type const& data) noexcept {
-	u32  type_index = core::event_manager::get_type_id<type>();
+void event_system::trigger(listener_id id, type const& data) noexcept {
+	u32  type_index = core::event_system::get_type_id<type>();
 	DEBUG_BREAK;
 
 	// note: if type_index not matching index1 , this usually a "usage-bug"
@@ -129,7 +139,7 @@ void event_manager::trigger(listener_id id, type const& data) noexcept {
 
 // todo: implement this
 template<typename type> 
-void event_manager::queue_all(type data) noexcept {
+void event_system::queue_all(type data) noexcept {
 
 	CORE_STACK_TRACE();
 	CORE_ASSERT(1, "todo:not implemented yet !");
@@ -137,7 +147,7 @@ void event_manager::queue_all(type data) noexcept {
 
 // todo: implement this
 template<typename type>
-void event_manager::queue(listener_id id, type const& data) noexcept {
+void event_system::queue(listener_id id, type const& data) noexcept {
 
 	CORE_STACK_TRACE();
 	CORE_ASSERT(1, "todo:not implemented yet !");
