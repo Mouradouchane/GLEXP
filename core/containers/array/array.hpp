@@ -10,6 +10,9 @@
 #define CORE_ARRAY_DEFAULT_RESIZE_VALUE 16
 
 namespace core {
+
+template<typename type> class hash_table;
+
 /*
 	core::array : - is a hybird array you can use it as a fixed size array , or dynamic resizable array .
 	              - array resize is manual and not automatic .
@@ -25,6 +28,7 @@ private:
 	u64   _capacity_     = 0;
 	u64   _resize_value_ = CORE_ARRAY_DEFAULT_RESIZE_VALUE;
 	type* _begin_        = nullptr;
+	u64   _count_        = 0;// note: mananged from outside by friend classes like hash_table
 
 public:
 	/*
@@ -32,8 +36,7 @@ public:
 	*/
 	array() NOEXP = default;
 	array(u32 elements_count, subsystem_memory_tag tag) NOEXP;
-	array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP;
-	array(u32 elements_count, core::arena_allocator&   allocator, memory_tag tag) NOEXP;
+	array(u32 elements_count, core::allocator& allocator, memory_tag tag) NOEXP;
 	array(core::array<type> const& array_to_copy) NOEXP; // copy
 	array(core::array<type> &&     array_to_move) NOEXP; // move
 
@@ -79,6 +82,7 @@ public:
 	static void sort(core::array<type>& array_, bool (*compare_function)(type const& a, type const& b) ) NOEXP;
 	static void reallocate(core::array<type>& array_, bool destruct_elements) NOEXP;
 
+	template<typename type> friend class core::hash_table;
 }; // class array end
 
 } // namespace core end

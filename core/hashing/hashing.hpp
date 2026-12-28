@@ -7,25 +7,33 @@
 
 namespace core {
 
-	// our default hash function , so simple
-	template<typename type> key32 hash32(type const& data , u32 range) NOEXP;
-	template<typename type> key64 hash64(type const& data , u64 range) NOEXP;
+	// note: this function hash data to get index for insert 
+	INLINE u64 hash(void* data, u64 table_length) NOEXP {
+		return key64((u64)data % table_length);
+	}
 
-	// good for hash tables indexes
-	template<typename type> key64 city_hash(type const& data, u64 range) NOEXP;
+	// good for hashing assets id's and generates hash's that is good for table_tables.
+	// note: use it with core::hash() to get index in hash_table.
+	DLL_API key64 city_hash(void* data, u64 size) NOEXP;
 
 	// todo: general purpose hasher good for procedural generation seeds, and spatial hashing.
-	template<typename type> key64 murmur_hash_3(type const& data) NOEXP;
+	DLL_API key64 murmur_hash_3(void* data, u64 size , u64 seed = 0) NOEXP;
+	
+	template<typename type>  
+	INLINE key64 murmur_hash_3t(type const& data, u64 seed = 0) NOEXP {
+		return murmur_hash_3(&val, sizeof(type), seed);
+	}
 
 	// todo: get "FNV-1a" hashing function , good for hashing string to integers
-	key64 fnv_1a(string const& text) NOEXP;
+	DLL_API key64 fnv_1a(string const& text) NOEXP;
 	
 	// todo: get "CRC32 & CRC64" good for assets paths ids
-	key64 crc64(string const& text) NOEXP;
-	key32 crc32(string const& text) NOEXP;
+	DLL_API key64 crc64(string const& text) NOEXP;
+	DLL_API key32 crc32(string const& text) NOEXP;
 
 	// todo if needed: good for asset pipeline cooking/caching
-	key64 xx_hash(string const& text) NOEXP;
+	DLL_API key64 xx_hash(void* data , u64 size , u64 seed = 0) NOEXP;
 	
 } // namespace core end
+
 #endif

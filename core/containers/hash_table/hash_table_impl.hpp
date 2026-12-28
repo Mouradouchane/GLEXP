@@ -4,54 +4,107 @@
 #define CORE_HASH_TABLE_IMPL_HPP
 
 #include "core/logger/logger.hpp"
-#include "hash_map.hpp"
+#include "hash_table.hpp"
+
+namespace core {
 
 /*
-	 constructor
+	 constructor's
 */
+template<typename type>
+hash_table<type>::hash_table(
+	core::allocator const& allocator_ , memory_tag tag_ , u32 table_size , u32 resize_value ,
+	u64 (*hashing_function)(type const& data , u64 table_length)
+) NOEXP : _hash_function_(hashing_function) {
+
+	new (&_table_) core::array< pair<key64,type> >(table_size, allocator_ , tag_);
+}
+
 /*
-template<typename key, typename value> hash_map<key,value>::hash_map(
-	u32 (*hashing_function)(key const& _key), 
-	u16 map_size,
-	u16 row_size
-) {
-	CRASH_IF((map_size == 0) || (row_size == 0) , "hash_map: 0 count hash_map not allowed !")
+	hash table functions
+*/
+template<typename type> type hash_table<type>::get(key64 key) NOEXP {
+	if (key < _table_._capacity_) {
+		return _table_[(u64)key64].second;
+	}
+	else return _table_.end().second;
+}
 
-	this->hash_function = hashing_function;
-	this->size__ = map_size;
-	this->_row = row_size;
+template<typename type> type hash_table<type>::cut(key64 key) NOEXP {
+	if (key < _table_._capacity_) {
 
-	this->map = std::vector<table, custom_allocator<table>>(this->size__);
+		type temp = _table_[(u64)key64].second;
 
-	for (table& _table : this->map) {
-		_table = table(this->_row);
+		_table_[(u64)key64].first = (key64)-1;
+		_table_._count_ -= 1;
+
+		return temp.second;
+	}
+	else return _table_.end().second;
+}
+
+template<typename type> key64 hash_table<type>::insert(type const& data) NOEXP {
+
+	if (_table_._count_ >= _table_._capacity_) {
+		if(!_table_.resize()) return _table_.end().first;
 	}
 
+	// hash data
+	u64 index = _hash_function_(data , _table_._capacity_);
+
+	for (u64 i = index; i < _table_._capacity_; i += 1) {
+		if (_table_[i].first == ((key64)-1) ) {
+
+			_table_[i].first  = (key64)i;
+			_table_[i].second = data;
+
+			_table_._count_ += 1;
+
+			return (key64)i;
+		}
+	}
+	
+	for (u64 i = 0; i < index; i += 1) {
+		if (_table_[i].first == ((key64)-1) ) {
+
+			_table_[i].first  = (key64)i;
+			_table_[i].second = data;
+
+			_table_._count_ += 1;
+
+			return (key64)i;
+		}
+	}
+
+	return (key64)-1;
 }
 
-// todo: implement desturctor
-template<typename key, typename value> hash_map<key, value>::~hash_map() {
+template<typename type> bool hash_table<type>::remove(key64 key) NOEXP {
+	if (key < _table_._capacity_) {
+		_table_[i].first  = (key64)-1;
+		_table_._count_  -= 1;
 
+		return true;
+	}
+	else return false;
 }
-*/
 
-/*
-	hash_map function's
-*/
-/*
-// todo: implement insert
-template<typename key, typename value> bool hash_map<key,value>::insert(
-	key const& _key , value const& _value
-) {
-	hash_key hash = this->hash_function(_key);
-	ASSERT_EXP(hash >= this->size__, "hash::insert : hash function result out of range !");
+template<typename type> bool hash_table<type>::is_exist(type const& data) NOEXP {
+	for (u64 i = 0; i < _table_._capacity_; i++) {
+		if(_table_[i].second == data) return true;
+	}
 
-	// check for duplication --> no allowed 
-	if (this->search(_key)) return false;
-
-
-	return true;
+	return false;
 }
-*/
+
+template<typename type> key64 hash_table<type>::find(type const& data) NOEXP {
+	for (u64 i = 0; i < _table_._capacity_; i++) {
+		if(_table_[i].second == data) return (key64)i;
+	}
+
+	return (key64)-1;
+}
+
+} // namespace core end
 
 #endif

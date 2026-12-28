@@ -25,11 +25,35 @@
 
 template<typename type>
 core::array<type>::array(u32 elements_count, subsystem_memory_tag tag) NOEXP {
+	
+	_capacity_ = (elements_count) ? elements_count : 1;
+	_size_     = (_capacity_ * sizeof(type));
+
+	// allocate memory
+	_handle_ = allocator.allocate(
+		memory_request{
+			.size = _size_ , 
+			.alignement = 0 , 
+			.tag = (u8)tag,
+			.block_index = 0,
+	        .wait_for_memory_block = false,
+	        .try_other_memory_blocks = true
+		}
+	);
+
+	if (_handle_.response() != allocator_response::success) {
+		CORE_FATAL_HPP(_arr_hpp_lgr_, CORE_LOG_CONFIG_ALL, "core::array : failed to allocate memory !", _typename_);
+		return;
+	}
+
+	_begin_ = (type*)_handle_.pointer();
+
+	CORE_DEBUG_HPP(_arr_hpp_lgr_,0, "new core::array< {} >[{}] created for {} with size {}.", _typename_, _capacity_, core::to_string(tag), _size_);
 
 }
 
 template<typename type>
-core::array<type>::array(u32 elements_count, core::dynamic_allocator& allocator, memory_tag tag) NOEXP {
+core::array<type>::array(u32 elements_count, core::allocator& allocator, memory_tag tag) NOEXP {
 
 	_capacity_ = (elements_count) ? elements_count : 1;
 	_size_     = (_capacity_ * sizeof(type));
