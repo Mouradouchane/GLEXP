@@ -29,8 +29,10 @@ core::array<type>::array(u32 elements_count, subsystem_memory_tag tag) NOEXP {
 	_capacity_ = (elements_count) ? elements_count : 1;
 	_size_     = (_capacity_ * sizeof(type));
 
+	core::allocator global_allocator;
+
 	// allocate memory
-	_handle_ = allocator.allocate(
+	_handle_ = global_allocator.allocate(
 		memory_request{
 			.size = _size_ , 
 			.alignement = 0 , 
@@ -53,13 +55,13 @@ core::array<type>::array(u32 elements_count, subsystem_memory_tag tag) NOEXP {
 }
 
 template<typename type>
-core::array<type>::array(u32 elements_count, core::allocator& allocator, memory_tag tag) NOEXP {
+core::array<type>::array(u32 elements_count, core::allocator& allocator_, memory_tag tag) NOEXP {
 
 	_capacity_ = (elements_count) ? elements_count : 1;
 	_size_     = (_capacity_ * sizeof(type));
 
 	// allocate memory
-	_handle_ = allocator.allocate(
+	_handle_ = allocator_.allocate(
 		memory_request{
 			.size = _size_ , 
 			.alignement = 0 , 

@@ -3,7 +3,9 @@
 #ifndef CORE_DISPATCHER_IMPL_HPP
 #define CORE_DISPATCHER_IMPL_HPP
 
+#include "core/hashing/hashing.hpp"
 #include "dispatcher.hpp"
+#include "core/containers/hash_table/hash_table_impl.hpp"
 
 #ifdef DEBUG
 	static auto _event_dispatcher_hpp_logger_ = CORE_GET_LOGGER( EVENT_SYSTEM_LOGGER );
@@ -20,9 +22,15 @@
 
 // constructor 
 template<typename type> 
-dispatcher<type>::dispatcher(u32 count, u32 resize_value, core::allocator* allocator) {
+dispatcher<type>::dispatcher(u32 count, u32 resize_value, core::allocator const& allocator) {
 
-	new (&this->_listeners_) core::array< callback<type> >(count, resize_value, *allocator);
+	/*
+			core::allocator const& allocator_ , memory_tag tag , u32 table_size , u32 resize_value ,
+		u64 (*hashing_function)(type const& data , u64 table_length)
+	*/
+	new (&this->_listeners_) core::hash_table< callback<type> >(
+		&allocator, memory_tag::event, count, resize_value, core::hash_t<type>
+	);
 
 	CORE_DEBUG_D("dispatcher constructed <{}>",typeid(type).name());
 }
@@ -39,29 +47,22 @@ dispatcher<type>::~dispatcher() NOEXP {
 */ 
 
 template<typename type>
-u32 dispatcher<type>::subscribe(callback<type> const& callback_function) NOEXP {
-	if (_push_ctr_ < _listeners_.capacity()) {
-		this->_listeners_[_push_ctr_] = callback_function;
-		_push_ctr_ += 1;
-		
-		return _push_ctr_;
-	}
-	else return _listeners_.capacity();
+u64 dispatcher<type>::subscribe(callback<type> const& callback_function) NOEXP {
+	return (u64)_listeners_.insert(callback_function);
 }
 
 
 template<typename type> 
-bool dispatcher<type>::unsubscribe(u32 index) NOEXP {
+bool dispatcher<type>::unsubscribe(u64 index) NOEXP {
 
-	if (index >= this->_listeners_.capacity()) {
+	if (this->_listeners_.remove(index)) {
+		return true;
+	}
+	
 	#ifdef DEBUG
 		CORE_ERROR_F(CORE_DISPATCHER_INDEX_OUT_OF_RANGE , index, this->dispatcher_name);
 	#endif
-		return false;
-	}
-
-	this->_listeners_[index] = nullptr;
-	return true;
+	return false;
 }
 
 // call all listeners 
@@ -79,19 +80,15 @@ void dispatcher<type>::trigger_all(type const& data) NOEXP {
 
 // call specific listener
 template<typename type> 
-void dispatcher<type>::trigger(u32 index, type const& data) NOEXP {
+void dispatcher<type>::trigger(u64 index, type const& data) NOEXP {
 	
-	if (index >= _listeners_.size()) {
-		CORE_ERROR_D(CORE_DISPATCHER_INDEX_OUT_OF_RANGE, index , this->dispatcher_name);
-		return;
-	}
-
-	if (this->_listeners_[index]) {
+	if ( _listeners_.[index].second && _listeners_.[index] != _listeners_.end() ) {
 		this->_listeners_[index](data);
 		return;
 	}
-	
-	CORE_WARN_F(CORE_LISTENER_NOT_FOUND, index , this->dispatcher_name);
+
+	CORE_ERROR_D(CORE_DISPATCHER_INDEX_OUT_OF_RANGE, index , "no_dispatcher_name");
+
 }
 
 template<typename type> 

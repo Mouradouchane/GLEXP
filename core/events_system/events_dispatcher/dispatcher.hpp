@@ -9,7 +9,7 @@
 #include "core/logger/logger.hpp"
 #include "core/strings/string.hpp"
 #include "core/memory/dynamic_allocator/dynamic_allocator.hpp"
-#include "core/containers/array/array.hpp"
+#include "core/containers/hash_table/hash_table.hpp"
 
 #ifdef DEBUG
 	static auto _event_dispatcher_hpp_logger_ = CORE_GET_LOGGER( EVENT_SYSTEM_LOGGER );
@@ -40,22 +40,22 @@ class b_dispatcher {
 template<typename type> class dispatcher : public b_dispatcher {
 
 private:
-	u32 _push_ctr_ = 0;
 	// array of listeners 
-	core::array< callback<type> > _listeners_;
+	core::hash_table< callback<type> > _listeners_;
 
 public:
-	// constructor
-	 dispatcher(u32 listeners_count, u32 resize_value , core::allocator* allocator) NOEXP;
+	// constructor's
+	dispatcher() = default;
+	dispatcher(u32 listeners_count, u32 resize_value , core::allocator const& allocator) NOEXP;
 	
-	 //destructor
+	 // destructor
 	~dispatcher() NOEXP override;
 
 	// functions
-	u32  subscribe(callback<type> const& callback_function) NOEXP;
-	bool unsubscribe(u32 index) NOEXP override;
+	u64  subscribe(callback<type> const& callback_function) NOEXP;
+	bool unsubscribe(u64 index) NOEXP override;
 
-	void trigger(u32 index, type const& data) NOEXP;
+	void trigger(u64 index, type const& data) NOEXP;
 	void trigger_all(type const& data) NOEXP;
 		
 	void clear() NOEXP;

@@ -10,9 +10,8 @@
 #include "core/memory/dynamic_allocator/dynamic_allocator.hpp"
 #include "core/window/window.hpp"
 
-#include "core/events_system/events_mananger/manager.hpp"
-
-namespace core {
+#include "core/events_system/types_and_enums.hpp"
+#include "core/events_system/events_system.hpp"
 
 // event objects
 struct key_data {
@@ -21,10 +20,7 @@ struct key_data {
 	bool is_special;
 };
 
-struct keys_data {
-	key_data* keys;
-	u32 size;
-};
+namespace core {
 
 // key events types
 typedef event_t<key_data> keyboard_event;
@@ -39,7 +35,7 @@ struct keys_down		: event_t<keys_data> { };
 */ 
 DLL_API_CLASS keyboard {
 private:
-	core::event_manager    manager;
+	core::event_manager   manager;
 	window_internal_object window;
 
 public:

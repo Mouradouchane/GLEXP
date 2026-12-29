@@ -73,6 +73,23 @@ typedef float  f32;
 typedef double f64;
 typedef long double f80;
 
+// keys
+typedef u32 key32;
+typedef u64 key64;
+
+
+// indexes 
+typedef u8  index8;
+typedef u16 index16;
+typedef u32 index32;
+typedef u64 index64;
+
+// id's
+typedef u8  id8;
+typedef u16 id16;
+typedef u32 id32;
+typedef u64 id64;
+
 // vector's for none math use
 template<typename type> struct t_vec2 {
 	type x, y;
@@ -93,21 +110,5 @@ struct listener_id {
 	id32 index2;
 };
 
-// keys
-typedef u32 key32;
-typedef u64 key64;
-
-
-// indexes 
-typedef u8  index8;
-typedef u16 index16;
-typedef u32 index32;
-typedef u64 index64;
-
-// id's
-typedef u8  id8;
-typedef u16 id16;
-typedef u32 id32;
-typedef u64 id64;
 
 #endif

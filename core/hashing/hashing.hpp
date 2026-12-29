@@ -12,6 +12,10 @@ namespace core {
 		return key64((u64)data % table_length);
 	}
 
+	template<typename type> INLINE u64 hash_t(type const& data, u64 table_length) NOEXP {
+		return key64((u64)data % table_length);
+	}
+
 	// good for hashing assets id's and generates hash's that is good for table_tables.
 	// note: use it with core::hash() to get index in hash_table.
 	DLL_API key64 city_hash(void* data, u64 size) NOEXP;
@@ -21,7 +25,7 @@ namespace core {
 	
 	template<typename type>  
 	INLINE key64 murmur_hash_3t(type const& data, u64 seed = 0) NOEXP {
-		return murmur_hash_3(&val, sizeof(type), seed);
+		return murmur_hash_3(&data, sizeof(type), seed);
 	}
 
 	// todo: get "FNV-1a" hashing function , good for hashing string to integers

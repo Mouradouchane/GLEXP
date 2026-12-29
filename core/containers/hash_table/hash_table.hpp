@@ -25,7 +25,7 @@ public:
 	hash_table() NOEXP = default;
 	hash_table(
 		core::allocator const& allocator_ , memory_tag tag , u32 table_size , u32 resize_value ,
-		u64 (*hashing_function)(type const& data , u64 table_length)
+		u64 (*hashing_function)(type const& data, u64 table_length)
 	) NOEXP;
 
 	// destructor
@@ -40,6 +40,17 @@ public:
 	// note: could be O(N)
 	bool  is_exist(type const& data) NOEXP;
 	key64 find(type const& data) NOEXP;
+
+	INLINE type* begin()    NOEXP { return _table_._begin_; }
+	INLINE type* end()      NOEXP { return _table_._end_; }
+	INLINE u64   capacity() NOEXP { return _table_._capacity_; } // elements count
+	INLINE u64   size()     NOEXP { return _table_._size_;  } // size of array in bytes
+	INLINE void  clear()    NOEXP { _table_.clear(); };
+
+	type& operator=(u64 index) NOEXP {
+		if(index < _table_._capacity_) return _table_[i].second;
+		else return (_table_._begin_ + _table_._capacity_).second;
+	}
 
 }; // class hash_table end
 

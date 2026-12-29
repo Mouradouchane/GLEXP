@@ -12,10 +12,10 @@
 #define CORE_EVENT_MANAGER_LISTENER_NOT_FOUND "listener id {} not found in event system !"
 #define CORE_EVENT_MANAGER_LISTENER_INVALID   "listener id=({},{}) is not valid for event_system {} ! this could be a bug !"
 
-enum class event_manager_type : u16 {
-	unspecified = 0,
+enum class listen_to : u16 {
+	unspecified_events = 0,
 
-	mouse_events,
+	mouse_events = 1,
 	keyboard_events,
 	memory_events,
 	gui_events,
@@ -27,12 +27,15 @@ enum class event_manager_type : u16 {
 
 #ifdef DEBUG
 	dev_events,
+	debug_events
 #endif
 
 	// todo: in future
 	// gamepad_events, 
 	// joystick_events,
-};
+
+}; 
+// enum listen_to end
 
 
 struct event_manager_configs {
@@ -40,11 +43,9 @@ struct event_manager_configs {
 	u32                     size;
 	u32                     resize;
 	id32                    uid;
-	const string&           name;
-	event_manager_type      category;
-};
+	const string&           name; 
 
-namespace core {
+};
 
 class event_system {
 
@@ -76,17 +77,19 @@ public: // event system public function
 	/*
 		manager public functions
 	*/
-	template<typename type> listener_id start_listen(callback<type> const& callback_function) NOEXP;
+	listener_id start_listen(listen_to events_type, callback<type> const& callback_function) NOEXP;
 	bool stop_listen(listener_id id) NOEXP;
 
+
+private: // private static configs
+
+	/*
 	template<typename type> void trigger_all(type const& data) NOEXP;
 	template<typename type> void trigger(listener_id id, type const& data) NOEXP;
 
 	template<typename type> void queue_all(type data) NOEXP; 
 	template<typename type> void queue(listener_id id, type const& data) NOEXP;
-
-
-private: // private static configs
+	*/
 
 	static inline u32 _total_event_managers_ = 0u;
 	static const  u32 _default_size_   = 32u;
@@ -103,8 +106,6 @@ private: // private static configs
 };
 // class event_mananger end
 
-} 
-// namespace core end
 
 
 #endif

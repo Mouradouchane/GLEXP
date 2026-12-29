@@ -107,4 +107,8 @@ template<typename type> key64 hash_table<type>::find(type const& data) NOEXP {
 
 } // namespace core end
 
+#ifdef DEBUG
+	core::hash_table<int> ___iht___;
+#endif
+
 #endif
