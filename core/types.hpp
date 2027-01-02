@@ -104,11 +104,5 @@ template<typename type> struct t_vec4 {
 };
 // ==========================
 
-// id for event listener
-struct listener_id {
-	id32 index1;
-	id32 index2;
-};
-
 
 #endif

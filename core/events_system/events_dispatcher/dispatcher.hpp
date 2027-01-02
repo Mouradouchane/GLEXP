@@ -35,32 +35,34 @@ class b_dispatcher {
 	public:
 		virtual ~b_dispatcher() NOEXP = default;
 		virtual bool unsubscribe(u32 index) NOEXP = NEED_IMPL;
+		virtual void dispatch_queued() NOEXP = NEED_IMPL; // called by mananger flush() function 
 };
 
 template<typename type> class dispatcher : public b_dispatcher {
 
 private:
-	// array of listeners 
 	core::hash_table< callback<type> > _listeners_;
+	
+	// todo: add double buffered queue , maybe add ring queue
 
 public:
 	// constructor's
 	dispatcher() = default;
-	dispatcher(u32 listeners_count, u32 resize_value , core::allocator const& allocator) NOEXP;
+	dispatcher(u32 listeners_count, u32 resize_count , core::allocator const& allocator) NOEXP;
 	
-	 // destructor
+	// destructor
 	~dispatcher() NOEXP override;
 
 	// functions
-	u64  subscribe(callback<type> const& callback_function) NOEXP;
-	bool unsubscribe(u64 index) NOEXP override;
+	u32  subscribe(callback<type> const& callback_function) NOEXP;
+	bool unsubscribe(u32 index) NOEXP override;
 
-	void trigger(u64 index, type const& data) NOEXP;
-	void trigger_all(type const& data) NOEXP;
-		
+	void trigger(type const& event_object) NOEXP;
+	
+	// called by mananger flush() function 
+	void dispatch_queued() NOEXP override; 
+
 	void clear() NOEXP;
-
-	// note/todo : maybe later --> queue(data); for multi-threading
 
 }; // dispatcher class end
 

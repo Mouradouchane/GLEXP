@@ -12,7 +12,7 @@
 #define CORE_EVENT_MANAGER_LISTENER_NOT_FOUND "listener id {} not found in event system !"
 #define CORE_EVENT_MANAGER_LISTENER_INVALID   "listener id=({},{}) is not valid for event_system {} ! this could be a bug !"
 
-enum class listen_to : u16 {
+enum class listen_to : u32 {
 	unspecified_events = 0,
 
 	mouse_events = 1,
@@ -27,47 +27,63 @@ enum class listen_to : u16 {
 
 #ifdef DEBUG
 	dev_events,
-	debug_events
+	debug_events,
 #endif
 
 	// todo: in future
 	// gamepad_events, 
 	// joystick_events,
-
+	
+	count
 }; 
 // enum listen_to end
 
+/*
+	event's objects
+*/
+struct event_t;
+struct keyboard_event;
+struct gamepad_event;
+struct mouse_event_;
+struct gui_event;
 
-struct event_manager_configs {
-	const core::allocator&  allocator;
-	u32                     size;
-	u32                     resize;
-	id32                    uid;
-	const string&           name; 
+// id for event listener
+struct listener_id {
+	// todo: add check for matching signature before you stop_listen
+	listen_to category  = listen_to::unspecified_events;
+	u32       index     = (u32)-1;
+	u32       signature = 0;
 
+	listener_id& operator=(int) NOEXP {
+		this->category  = listen_to::unspecified_events;
+		this->index     = (u32)-1;
+		this->signature = 0;
+	}
 };
 
-class event_system {
+/*
+	event_system: - used to communicate between engine component/subsystem's .
+	              - you can trigger immediate event or you can queue them .
+*/
+DLL_API_CLASS event_system {
+private: 
 
-private: // event system private variables
-	STRING _name_;
-	u32    _size_;
-	u32    _resize_;
-	event_manager_type _category_;
-	core::allocator* _allocator_ = nullptr;
+	DEBUG_ONLY string _name_;
+	core::array< b_dispatcher* > _dispatchers_;
 
-	core::array< pair<u32, b_dispatcher*> > _dispatchers_map_;
-
+	// not allowed constructor's & operator's
+	event_system(event_system &&     other) NOEXP = delete;
+	event_system(event_system const& other) NOEXP = delete;
+	event_system& operator=(event_system &&     other) NOEXP = delete;
+	event_system& operator=(event_system const& other) NOEXP = delete;
+	
 public: // event system public function
 
 	/*
 		constructor's
 	*/ 
 	event_system() NOEXP = default;
-	event_system(
-		string const& mananger_name, core::allocator const& memory_allocator, 
-		event_manager_type mananger_types, u32 dispatchers_count
-	) NOEXP;
+	event_system(string const& name, core::allocator const& allocator_) NOEXP;
 		
 	/*
 		destructor
@@ -75,33 +91,31 @@ public: // event system public function
 	~event_system() NOEXP;
 
 	/*
-		manager public functions
+		public functions
 	*/
-	listener_id start_listen(listen_to events_type, callback<type> const& callback_function) NOEXP;
-	bool stop_listen(listener_id id) NOEXP;
+	bool stop_listen(listener_id const& id) NOEXP;
 
-
-private: // private static configs
-
+	listener_id start_listen(callback<keyboard_event> const& callback_function) NOEXP;
+	listener_id start_listen(callback<gamepad_event>  const& callback_function) NOEXP;
+	listener_id start_listen(callback<mouse_event_>   const& callback_function) NOEXP;
+	listener_id start_listen(callback<gui_event>      const& callback_function) NOEXP;
+	
+	void trigger_event(keyboard_event const& event_object) NOEXP;
+	void trigger_event(gamepad_event  const& event_object) NOEXP;
+	void trigger_event(mouse_event_   const& event_object) NOEXP;
+	void trigger_event(gui_event      const& event_object) NOEXP;
+	
 	/*
-	template<typename type> void trigger_all(type const& data) NOEXP;
-	template<typename type> void trigger(listener_id id, type const& data) NOEXP;
-
-	template<typename type> void queue_all(type data) NOEXP; 
-	template<typename type> void queue(listener_id id, type const& data) NOEXP;
+		todo: have double queues, while current queue begin processed the other one start reciving , 
+		      just like swap buffers .
 	*/
+	void queue_event(keyboard_event event_object) NOEXP;
+	void queue_event(gamepad_event  event_object) NOEXP;
+	void queue_event(mouse_event_   event_object) NOEXP;
+	void queue_event(gui_event      event_object) NOEXP;
 
-	static inline u32 _total_event_managers_ = 0u;
-	static const  u32 _default_size_   = 32u;
-	static const  u32 _default_resize_ = 32u;
-
-	// this just to convert type T to integer-id
-	template<typename T> static u32 get_type_id() {
-		static const u32 id = _next_id_++;
-		return id;
-	}
-
-	static inline u32 _next_id_ = 0; // note: need C++17 for inline
+	// process all queued events
+	void flush() NOEXP;
 
 };
 // class event_mananger end
